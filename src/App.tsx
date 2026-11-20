@@ -72,7 +72,19 @@ function App() {
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const [allExpanded, setAllExpanded] = useState(false);
   const [cursor, setCursor] = useState(0);
-  const [openPost, setOpenPost] = useState<PostMeta | null>(null);
+  /**
+   * Initialised from the fragment, not `null`.
+   *
+   * A shared `#/post/<id>` link used to paint the whole landing page for one
+   * frame and then swap it for the article in the mount effect. That is both a
+   * visible flash and a large layout shift on exactly the links people open
+   * from elsewhere. Reading the route during the first render means the
+   * article is what paints; the effect below still owns every later change.
+   */
+  const [openPost, setOpenPost] = useState<PostMeta | null>(() => {
+    const route = routeFromHash(window.location.hash);
+    return route.kind === 'post' ? findPostById(route.id) : null;
+  });
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -662,7 +674,7 @@ function App() {
   const showSections = isExploring && visible.length > 0;
 
   return (
-    <div className="app-shell flex min-h-dvh flex-col pb-7">
+    <div className="app-shell flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:border-accent focus:bg-surface focus:px-3 focus:py-2 focus:font-mono focus:text-sm focus:text-accent"

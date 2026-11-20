@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ListTree } from 'lucide-react';
 import { tableOfContents, type TocEntry } from '../utils/toc';
 import { scrollToId } from '../utils/scroll';
@@ -18,9 +18,27 @@ interface TableOfContentsProps {
  * chrome without orientation value.
  */
 const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
-  const [isOpen, setIsOpen] = useState(true);
+  /**
+   * Open on a wide screen, folded on a phone.
+   *
+   * A post can have forty headings. Expanded, that is most of a phone's first
+   * screen spent on links rather than on the article, and it is the first thing
+   * the browser has to lay out after the body arrives. The button is still the
+   * first control in the panel, so opening it costs one tap.
+   */
+  const [isOpen, setIsOpen] = useState(
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 640px)').matches,
+  );
 
   const entries = tableOfContents(headings);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // The panel is collapsed with `grid-rows-[0fr]`, so its links are still in
+  // the DOM. `inert` takes them out of the tab order and the accessibility
+  // tree while they are clipped, without giving up the height animation.
+  useEffect(() => {
+    if (panelRef.current) panelRef.current.inert = !isOpen;
+  }, [isOpen]);
 
   if (entries.length < 2) return null;
 
@@ -55,6 +73,7 @@ const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
       {/* Panel: grid-rows animation, no JS height measurement. */}
       <div
         id={panelId}
+        ref={panelRef}
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${
           isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         }`}

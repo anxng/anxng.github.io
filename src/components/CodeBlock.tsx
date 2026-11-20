@@ -27,6 +27,26 @@ interface CodeBlockProps {
   language?: string;
 }
 
+/**
+ * Run `work` when the main thread is idle, or on the next tick where
+ * `requestIdleCallback` is unavailable.
+ *
+ * Prism tokenises a block into hundreds of spans. Doing that inside the
+ * IntersectionObserver callback put several blocks' worth of work into one
+ * task right after the article mounted, which is exactly when the reader is
+ * most likely to be typing or scrolling. One idle callback per block lets the
+ * browser paint between them; the timeout keeps a block from waiting forever
+ * on a busy page.
+ */
+const scheduleIdle = (work: () => void): (() => void) => {
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(work, { timeout: 200 });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(work, 0);
+  return () => window.clearTimeout(handle);
+};
+
 const CodeBlockBase: React.FC<CodeBlockProps> = ({ code, language }) => {
   const [copied, setCopied] = useState(false);
   const [html, setHtml] = useState<string | null>(null);
@@ -40,23 +60,28 @@ const CodeBlockBase: React.FC<CodeBlockProps> = ({ code, language }) => {
     const frame = frameRef.current;
     if (!frame) return;
 
+    let cancel = () => {};
+
     // No observer (old browser, or a test environment): highlight right away.
     if (typeof IntersectionObserver === 'undefined') {
-      setHtml(highlightCode(code, resolved));
-      return;
+      cancel = scheduleIdle(() => setHtml(highlightCode(code, resolved)));
+      return cancel;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        setHtml(highlightCode(code, resolved));
+        cancel = scheduleIdle(() => setHtml(highlightCode(code, resolved)));
       },
       { rootMargin: PRELOAD_MARGIN },
     );
 
     observer.observe(frame);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancel();
+    };
   }, [code, resolved, supported]);
 
   const copy = useCallback(async () => {

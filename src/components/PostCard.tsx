@@ -1,7 +1,8 @@
-import React, { memo } from 'react';
+import React, { memo, useRef } from 'react';
 import type { PostMeta } from '../types';
 import { formatIsoDate } from '../utils/format';
 import { highlight } from '../utils/highlight';
+import { prefetchPost } from '../utils/prefetch';
 import { Calendar, Clock, Folder, Tag } from 'lucide-react';
 
 interface PostCardProps {
@@ -13,12 +14,38 @@ interface PostCardProps {
   onOpen: (post: PostMeta) => void;
 }
 
-const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, onOpen }) => (
+const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, onOpen }) => {
+  const hoverTimer = useRef<number>();
+
+  const cancelHover = () => {
+    if (hoverTimer.current !== undefined) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = undefined;
+    }
+  };
+
+  // A pointer crossing the list should not start a download per card; only a
+  // deliberate pause on one does. Keyboard focus is immediate: the reader has
+  // already landed on the card.
+  const warmOnHover = () => {
+    cancelHover();
+    hoverTimer.current = window.setTimeout(() => prefetchPost(post.id), 140);
+  };
+
+  React.useEffect(() => cancelHover, []);
+
+  return (
   <article
       data-cursor={isCursor || undefined}
       aria-current={isCursor ? 'true' : undefined}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') warmOnHover();
+      }}
+      onPointerLeave={cancelHover}
+      onFocus={() => prefetchPost(post.id)}
+      onBlur={cancelHover}
       className={[
-        'defer-paint group relative rounded-xl border bg-surface p-4 sm:p-5',
+        'group relative rounded-xl border bg-surface p-4 sm:p-5',
         'transition-[border-color,background-color,transform,box-shadow] duration-200 ease-out',
         'hover:-translate-y-px hover:shadow-panel',
         isCursor
@@ -35,7 +62,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
       />
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] text-fg-subtle">
-        <span className="tabular-nums text-accent/70">
+        <span className="tabular-nums text-accent">
           {String(index + 1).padStart(2, '0')}
         </span>
         <span className="inline-flex items-center gap-1">
@@ -91,6 +118,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
       )}
     </article>
   );
+};
 
 /** Re-renders only when this card's own data or cursor state changes. */
 export const PostCard = memo(PostCardBase);

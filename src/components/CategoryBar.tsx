@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { categories, posts } from '../data/posts';
 
@@ -30,6 +30,13 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   resultTotal,
 }) => {
   const filtered = Boolean(activeCategory);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Same reason as the table of contents: the collapsed panel still contains
+  // focusable chips, so make them inert while `grid-rows-[0fr]` hides them.
+  useEffect(() => {
+    if (panelRef.current) panelRef.current.inert = !isOpen;
+  }, [isOpen]);
 
   return (
     <div className="border-b border-border bg-canvas/60">
@@ -65,6 +72,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
       {/* Panel: grid-rows animation, no JS height measurement. */}
       <div
         id="category-panel"
+        ref={panelRef}
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${
           isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         }`}

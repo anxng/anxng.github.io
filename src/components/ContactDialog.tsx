@@ -174,7 +174,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
           hi? Send a note — it lands in the same inbox as the site.
         </p>
 
-        <p className="mb-2 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle/70">
+        <p className="mb-2 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
           or reach me directly
         </p>
 
@@ -201,7 +201,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                       {label}
                     </span>
 
-                    <span className="mt-0.5 block truncate font-mono text-[0.62rem] text-accent/90">
+                    <span className="mt-0.5 block truncate font-mono text-[0.62rem] text-accent">
                       {handle}
                     </span>
 
@@ -286,7 +286,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                 className={labelClass}
               >
                 subject{' '}
-                <span className="text-fg-subtle/70">
+                <span className="text-fg-subtle">
                   (optional)
                 </span>
               </label>

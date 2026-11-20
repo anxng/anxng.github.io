@@ -1,23 +1,29 @@
-/** Scroll helpers that respect the OS motion preference. */
+/**
+ * Scroll helpers.
+ *
+ * Every scroll is instant, including the reading-mode `j`/`k` motions.
+ * `behavior: 'smooth'` looks pleasant for a single jump, but each call starts
+ * or restarts an animation: holding `j` restarted the same animation faster
+ * than it could progress, so a burst of keypresses moved the page a fraction of
+ * the requested distance and kept the compositor busy the whole time. Instant
+ * scrolling is what these keys mean in Vim, costs one layout per keypress, and
+ * cannot queue.
+ */
 
-const prefersReducedMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const motion = (): ScrollBehavior => (prefersReducedMotion() ? 'auto' : 'smooth');
-
-export const scrollToTop = (): void => window.scrollTo({ top: 0, behavior: motion() });
+export const scrollToTop = (): void => window.scrollTo({ top: 0, behavior: 'auto' });
 
 export const scrollToBottom = (): void =>
-  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: motion() });
+  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' });
 
-export const scrollBy = (delta: number): void => window.scrollBy({ top: delta, behavior: motion() });
+export const scrollBy = (delta: number): void =>
+  window.scrollBy({ top: delta, behavior: 'auto' });
 
 /** Scroll an element into view without yanking the whole page. */
 export const revealElement = (
   element: HTMLElement | null | undefined,
   block: ScrollLogicalPosition = 'center',
 ): void => {
-  element?.scrollIntoView({ behavior: motion(), block });
+  element?.scrollIntoView({ behavior: 'auto', block });
 };
 
 /**
@@ -35,14 +41,14 @@ export const revealElement = (
 export const scrollToId = (id: string): void => {
   const target = document.getElementById(id);
   if (target) {
-    target.scrollIntoView({ behavior: motion(), block: 'start' });
+    target.scrollIntoView({ behavior: 'auto', block: 'start' });
     return;
   }
   let attempts = 0;
   const retry = (): void => {
     const late = document.getElementById(id);
     if (late) {
-      late.scrollIntoView({ behavior: motion(), block: 'start' });
+      late.scrollIntoView({ behavior: 'auto', block: 'start' });
       return;
     }
     if (++attempts < 10) requestAnimationFrame(retry);

@@ -129,6 +129,14 @@ const image: Components['img'] = ({ node: _node, ...rest }) => (
 );
 
 /**
+ * Every post body starts with its own `# Title`, and `PostDetail` already
+ * renders the title from front matter. Rendering the body h1 as well painted
+ * the same heading twice and gave the page two h1 elements — the page owns the
+ * document heading, so the body copy drops its duplicate.
+ */
+const skipH1: Components['h1'] = () => null;
+
+/**
  * The renderer table, at module scope.
  *
  * Every entry is a stable identity, so React reuses the existing DOM when the
@@ -139,7 +147,7 @@ const image: Components['img'] = ({ node: _node, ...rest }) => (
 const COMPONENTS: Components = {
   pre,
   code,
-  h1: heading('h1'),
+  h1: skipH1,
   h2: heading('h2'),
   h3: heading('h3'),
   h4: heading('h4'),
