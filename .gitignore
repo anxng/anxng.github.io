@@ -33,3 +33,6 @@ go-blog/
 *.db
 *.db-shm
 *.db-wal
+
+# ohgo runtime state
+.ohgo/

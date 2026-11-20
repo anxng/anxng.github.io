@@ -77,7 +77,7 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
 
                 {reason.kind === 'tag' ? (
                   <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle/70">
+                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
                       shares
                     </span>
                     {reason.tags.map((tag) => (
@@ -91,7 +91,7 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
                   </span>
                 ) : (
                   <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle/70">
+                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
                       same topic
                     </span>
                     {reason.categories.map((name) => (
