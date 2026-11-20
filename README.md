@@ -26,8 +26,16 @@ turned every token into its own React element with an inline style, which
 means a fiber and a style object per token and a much bigger bundle. The
 tokens carry class names whose colours live in `src/index.css`.
 
-A code block is only tokenised when it comes near the viewport, so opening a
-long post does not pay for the code at the bottom of it.
+A code block is only tokenised when it comes near the viewport, and the
+tokenisation itself runs in an idle callback, so opening a long post does not
+pay for the code at the bottom of it or block the first interaction.
+
+Fonts are self-hosted latin subsets (`public/fonts/`): one variable JetBrains
+Mono file covers weights 400–700, plus VT323 for display headings. Both are
+preloaded from `index.html` and declared in `src/index.css`. They used to come
+from a render-blocking `fonts.googleapis.com` stylesheet, which put two extra
+origins and a round trip in front of first paint. Licences ship alongside the
+files.
 
 ## Development
 
@@ -85,6 +93,39 @@ Measured totals: ~70 MB for the whole tree with `node --run`, ~53 MB for
 is the extra process. `node --run preview:lowmem` serves an existing production
 `dist/` through the same small server. The site's runtime logic is identical in
 both modes.
+
+## Performance
+
+Measured with Lighthouse (mobile emulation, simulated throttling) and Chrome
+DevTools over the production build:
+
+| Page | Perf | FCP | LCP | TBT | CLS | A11y | Best practices | SEO |
+|---|---|---|---|---|---|---|---|---|
+| Landing | 100 | 0.75 s | 0.75 s | 0 ms | 0 | 100 | 100 | 100 |
+| Long article (deep link) | 98 | 0.75 s | 2.27 s | 79 ms | 0 | 100 | 100 | 100 |
+
+The first load transfers about 115 kB compressed (app JS, React, CSS and the
+two latin font subsets) and makes no third-party requests. A post body and the
+markdown/Prism renderer stay in lazy chunks; hovering or focusing a card warms
+them, so a click renders the article in one frame.
+
+What keeps it there:
+
+- Fonts are self-hosted and preloaded; no render-blocking external stylesheet.
+- Every programmatic scroll is instant. Smooth scrolling restarted on each
+  keypress, so holding `j` barely moved the page and kept the compositor busy.
+- Cards have no `content-visibility` placeholder height: the intrinsic-size
+  guess caused a visible shift when the real card entered the viewport.
+- The table of contents starts folded on phones, so the first screen is the
+  article rather than forty links.
+- A deep-linked post is resolved during the first render instead of painting
+  the landing page for a frame and swapping it.
+- Prism runs in idle callbacks, one block at a time, instead of tokenising
+  every nearby block in the task that mounts the article.
+- The fixed header and status bar are opaque (no `backdrop-filter`), and the
+  status bar respects `env(safe-area-inset-bottom)` on notched phones.
+- Soaking 100 open/close cycles, 100 modal cycles and 100 theme toggles holds
+  the live heap at ~4 MB with constant DOM and listener counts.
 
 ## Writing posts
 
@@ -178,5 +219,5 @@ inkscape --export-type=png --export-width=192 --export-height=192 \
   --export-filename=public/favicon-192.png assets/sharingan-shisui.svg
 ```
 
-Fonts are loaded from Google Fonts with `display=swap`; images rendered from
+Fonts are self-hosted in `public/fonts/` (see Stack); images rendered from
 markdown always carry `loading="lazy"` and `decoding="async"`.
