@@ -2,6 +2,12 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
+  future: {
+    // Touch devices keep the `hover:` state after a tap, which leaves cards
+    // lifted and repainted until something else is tapped. Only emit hover
+    // rules for devices that can actually hover.
+    hoverOnlyWhenSupported: true,
+  },
   theme: {
     container: {
       center: true,
@@ -42,7 +48,6 @@ export default {
           'monospace',
         ],
         display: ['VT323', 'ui-monospace', 'monospace'],
-        pixel: ['Press Start 2P', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
         panel: 'var(--shadow-panel)',
