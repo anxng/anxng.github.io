@@ -3,6 +3,32 @@
 @tailwind utilities;
 
 /* ==========================================================================
+   Fonts
+   Latin subsets served from this origin. The variable JetBrains Mono file
+   covers 400–700, so one 31 kB request replaces three weight requests; VT323
+   is the single display face. Both are preloaded in index.html.
+
+   They previously came from a render-blocking fonts.googleapis.com stylesheet,
+   which put two extra origins and a round trip in front of first paint.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/vt323-latin.woff2') format('woff2');
+}
+
+/* ==========================================================================
    Design tokens
    Light is the default; `.dark` on <html> switches to the night palette.
    Every value is a raw `R G B` triplet so Tailwind's `<alpha-value>` works
@@ -19,7 +45,7 @@
   --c-border-strong: 188 206 195;
   --c-fg: 24 37 31;
   --c-fg-muted: 92 111 102;
-  --c-fg-subtle: 133 150 141;
+  --c-fg-subtle: 98 117 108;
   --c-accent: 15 122 74;
   --c-accent-strong: 11 100 60;
   --c-accent-soft: 224 240 231;
@@ -37,7 +63,7 @@
   --shadow-panel: 0 1px 2px rgb(24 37 31 / 0.04), 0 8px 24px -12px rgb(24 37 31 / 0.16);
   --shadow-pop: 0 24px 60px -20px rgb(24 37 31 / 0.28);
 
-  --header-h: 3.5rem;
+  --header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -51,7 +77,7 @@
   --c-border-strong: 49 66 59;
   --c-fg: 214 228 220;
   --c-fg-muted: 138 158 148;
-  --c-fg-subtle: 96 116 107;
+  --c-fg-subtle: 114 138 126;
   --c-accent: 126 231 135;
   --c-accent-strong: 154 240 168;
   --c-accent-soft: 26 48 37;
@@ -87,17 +113,25 @@
     text-rendering: auto;
   }
 
-  /* Custom kunai cursor. Declared once here instead of on `*` so the browser
-     does not have to re-resolve an image for every element.
+  /* Custom kunai cursor, desktop pointers only. Scoping it to a fine pointer
+     means a phone does not download the PNG or resolve a cursor image on every
+     interactive element, and leaves the native tap affordances alone.
+     Declared once here instead of on `*` so the browser does not have to
+     re-resolve an image for every element.
      The 36px PNG is generated from assets/kunai.svg (see README notes). */
-  body,
-  a,
-  button,
-  input,
-  textarea,
-  select,
-  [role='button'] {
-    cursor: url('/kunai.png') 4 2, auto;
+  @media (hover: hover) and (pointer: fine) {
+    body {
+      cursor: url('/kunai.png') 4 2, auto;
+    }
+
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    [role='button'] {
+      cursor: url('/kunai.png') 4 2, pointer;
+    }
   }
 
   ::selection {
@@ -147,6 +181,9 @@
   .app-shell {
     position: relative;
     isolation: isolate;
+    /* The status bar is fixed to the bottom; keep content clear of it and of
+       the home-indicator safe area on notched phones. */
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .app-shell::before {
@@ -179,7 +216,8 @@
   }
 
   .font-pixel {
-    font-family: 'Press Start 2P', ui-monospace, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
     line-height: 1.6;
   }
 
@@ -202,24 +240,6 @@
            transition-colors duration-150 hover:decoration-accent;
   }
 
-  /* Blinking block cursor. Animates opacity only. */
-  .caret::after {
-    content: '\2588';
-    @apply ml-0.5 text-accent;
-    animation: caret-blink 1.1s steps(1, end) infinite;
-  }
-
-  @keyframes caret-blink {
-    0%,
-    50% {
-      opacity: 1;
-    }
-    50.01%,
-    100% {
-      opacity: 0;
-    }
-  }
-
   /* Panels entering the viewport. Transform + opacity only, so they stay on
      the compositor. */
   .enter {
@@ -235,12 +255,6 @@
       opacity: 1;
       transform: none;
     }
-  }
-
-  /* Long lists: skip layout/paint for cards that are off-screen. */
-  .defer-paint {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 168px;
   }
 
   /* ==========================================================================
@@ -471,9 +485,5 @@
     transition-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .defer-paint {
-    content-visibility: visible;
   }
 }
