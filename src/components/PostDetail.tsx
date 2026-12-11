@@ -8,6 +8,7 @@ import { loadPostContent } from '../data/posts';
 import { Comments } from './Comments';
 import { RelatedArticles } from './RelatedArticles';
 import { TableOfContents } from './TableOfContents';
+import { ArticleSkeleton } from './ArticleSkeleton';
 
 /**
  * react-markdown plus the Prism grammars live in their own chunk, fetched the
@@ -15,17 +16,6 @@ import { TableOfContents } from './TableOfContents';
  */
 const Markdown = lazy(() => import('./Markdown'));
 
-const ArticleSkeleton = () => (
-  <div className="space-y-3" aria-hidden="true">
-    {[92, 100, 78, 96, 60, 88, 70, 94].map((width, i) => (
-      <div
-        key={i}
-        className="h-3 animate-pulse rounded bg-border/60"
-        style={{ width: `${width}%`, animationDelay: `${i * 60}ms` }}
-      />
-    ))}
-  </div>
-);
 
 interface PostDetailProps {
   post: PostMeta;

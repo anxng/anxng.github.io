@@ -1,14 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Header } from './components/Header';
 import { PostList } from './components/PostList';
-import { PostDetail } from './components/PostDetail';
+import { ArticleSkeleton } from './components/ArticleSkeleton';
 import { Footer } from './components/Footer';
 import { StatusBar } from './components/StatusBar';
-import { HelpOverlay } from './components/HelpOverlay';
-import { AboutDialog } from './components/AboutDialog';
-import { SearchDialog } from './components/SearchDialog';
-import { ContactDialog } from './components/ContactDialog';
 import CategoryBar from './components/CategoryBar';
 import { useKeyboard, type KeyBinding } from './hooks/useKeyboard';
 import { useSearch } from './hooks/useSearch';
@@ -22,6 +18,28 @@ import {
   scrollToTop,
 } from './utils/scroll';
 import { postFragment, postUrl, routeFromHash } from './utils/postUrl';
+
+/**
+ * Route- and interaction-only surfaces stay out of the entry chunk: the
+ * article view (with comments/related/TOC) and the four dialogs are
+ * fetched on first use, then warmed during idle time by the effect in
+ * App so opening them never pays download latency.
+ */
+const PostDetail = lazy(() =>
+  import('./components/PostDetail').then((m) => ({ default: m.PostDetail })),
+);
+const HelpOverlay = lazy(() =>
+  import('./components/HelpOverlay').then((m) => ({ default: m.HelpOverlay })),
+);
+const AboutDialog = lazy(() =>
+  import('./components/AboutDialog').then((m) => ({ default: m.AboutDialog })),
+);
+const SearchDialog = lazy(() =>
+  import('./components/SearchDialog').then((m) => ({ default: m.SearchDialog })),
+);
+const ContactDialog = lazy(() =>
+  import('./components/ContactDialog').then((m) => ({ default: m.ContactDialog })),
+);
 
 const LINE_SCROLL = 96;
 
@@ -90,6 +108,30 @@ function App() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   /** Transient confirmation for a key action; see `sharePost`. */
   const [notice, setNotice] = useState('');
+
+  /**
+   * Warm the lazy chunks during idle time, after first paint. They stay
+   * off the critical path (no entry-chunk parse, no preload contention with
+   * fonts/CSS), but by the time a reader opens a post or a dialog — actions
+   * that happen seconds into a visit at the earliest — the modules are
+   * already in the registry and the open is instant. Imports are deduped
+   * by the module registry, so this never double-fetches.
+   */
+  useEffect(() => {
+    const warm = () => {
+      void import('./components/PostDetail');
+      void import('./components/HelpOverlay');
+      void import('./components/AboutDialog');
+      void import('./components/SearchDialog');
+      void import('./components/ContactDialog');
+    };
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(warm, 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   /* ---------------------------------------------------------- deep links -- */
 
@@ -704,7 +746,9 @@ function App() {
 
       <main id="main" className="container flex-1 py-6">
         {openPost ? (
-          <PostDetail post={openPost} onBack={backToList} onOpenPost={openPostDetail} />
+          <Suspense fallback={<ArticleSkeleton />}>
+            <PostDetail post={openPost} onBack={backToList} onOpenPost={openPostDetail} />
+          </Suspense>
         ) : (
           <>
             <div className="mb-6 flex items-baseline justify-between gap-4">
@@ -801,20 +845,36 @@ function App() {
         theme={theme}
       />
 
-      <HelpOverlay open={isHelpOpen} onClose={() => setIsHelpOpen(false)} bindings={bindings} />
+      {isHelpOpen && (
+        <Suspense fallback={null}>
+          <HelpOverlay open onClose={() => setIsHelpOpen(false)} bindings={bindings} />
+        </Suspense>
+      )}
 
-      <AboutDialog open={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+      {isAboutOpen && (
+        <Suspense fallback={null}>
+          <AboutDialog open onClose={() => setIsAboutOpen(false)} />
+        </Suspense>
+      )}
 
-      <ContactDialog open={isContactOpen} onClose={() => setIsContactOpen(false)} />
+      {isContactOpen && (
+        <Suspense fallback={null}>
+          <ContactDialog open onClose={() => setIsContactOpen(false)} />
+        </Suspense>
+      )}
 
-      <SearchDialog
-        open={isSearchOpen}
-        term={term}
-        onTermChange={setTerm}
-        results={filtered}
-        onSelect={openFromSearch}
-        onClose={closeSearch}
-      />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchDialog
+            open
+            term={term}
+            onTermChange={setTerm}
+            results={filtered}
+            onSelect={openFromSearch}
+            onClose={closeSearch}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
