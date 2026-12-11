@@ -72,5 +72,5 @@ Master these shortcuts: `Cmd+K` for commands, `j/k` for navigation, `Enter` to s
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** January 14, 2024

@@ -129,5 +129,5 @@ Git may feel overwhelming at first, but with daily usage, it becomes a natural p
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** July 1, 2025

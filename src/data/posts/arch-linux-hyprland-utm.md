@@ -125,14 +125,14 @@ ping -c 3 archlinux.org
 As root:
 ```bash
 pacman -S sudo
-useradd -m -G wheel -s /bin/bash anvndev
-passwd anvndev
+useradd -m -G wheel -s /bin/bash anxng
+passwd anxng
 EDITOR=vi visudo  # uncomment: %wheel ALL=(ALL:ALL) ALL
 ```
 
 Switch to the user:
 ```bash
-su - anvndev
+su - anxng
 sudo whoami  # should print "root"
 ```
 
@@ -179,5 +179,5 @@ You now have a fully functional Arch Linux + Hyprland setup inside UTM on macOS.
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** September 10, 2025

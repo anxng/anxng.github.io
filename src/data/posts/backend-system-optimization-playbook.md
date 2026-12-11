@@ -142,5 +142,5 @@ When teams combine clear goals, strong observability, and disciplined iteration,
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** April 11, 2026

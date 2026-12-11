@@ -189,5 +189,5 @@ That answer requires measurement. And measurement starts with profiling.
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** May 28, 2026

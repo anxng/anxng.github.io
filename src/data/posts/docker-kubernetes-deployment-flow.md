@@ -311,5 +311,5 @@ If you're learning backend development or DevOps, mastering this architecture wi
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** March 8, 2026

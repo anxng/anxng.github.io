@@ -180,7 +180,7 @@ export function postsPlugin(): Plugin {
   }
 
   return {
-    name: 'andev0x:posts',
+    name: 'anxng:posts',
     configResolved(config) {
       root = config.root
     },

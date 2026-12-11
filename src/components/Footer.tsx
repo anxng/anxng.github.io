@@ -5,7 +5,7 @@ export const Footer: React.FC = () => (
   <footer className="mt-16 border-t border-border">
     <div className="container flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
       <div>
-        <p className="font-display text-xl text-fg">andev0x</p>
+        <p className="font-display text-xl text-fg">anxng</p>
         <p className="mt-0.5 font-mono text-[0.68rem] text-fg-subtle">
           keyboard-first notes on software and systems
         </p>
@@ -30,7 +30,7 @@ export const Footer: React.FC = () => (
 
     <div className="container pb-10">
       <p className="font-mono text-[0.65rem] text-fg-subtle">
-        © {new Date().getFullYear()} andev0x
+        © {new Date().getFullYear()} anxng
       </p>
     </div>
   </footer>

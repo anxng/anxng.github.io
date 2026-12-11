@@ -69,5 +69,5 @@ This system provides a fast, keyboard-first interface for managing and navigatin
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** April 5, 2026

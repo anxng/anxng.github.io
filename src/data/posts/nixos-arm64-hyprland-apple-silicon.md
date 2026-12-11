@@ -106,7 +106,7 @@ Edit `configuration.nix`:
   services.xserver.desktopManager.gnome.enable = false;
   services.xserver.displayManager.gdm.enable = false;
 
-  users.users.anvndev = {
+  users.users.anxng = {
     isNormalUser = true;
     extraGroups = [ "wheel" "networkmanager" ];
     initialPassword = "1234";
@@ -142,7 +142,7 @@ Remove ISO and boot from the virtual disk.
 Clone your flake repo:
 
 ```bash
-git clone https://github.com/andev0x/fnixos.git
+git clone https://github.com/anxng/fnixos.git
 cd fnixos
 ```
 
@@ -204,9 +204,9 @@ journalctl -u hyprland
 
 You now have a fully functional NixOS ARM64 system running on Apple Silicon via VMware Fusion, complete with Hyprland, Nord theming, and a developer-ready environment. From here, you can tweak your flake configs, extend development tools, or port this setup to bare-metal Asahi Linux.
 
-[![Neovim](https://img.shields.io/badge/link-fnixos-blue)](https://github.com/andev0x/fnixos)
+[![Neovim](https://img.shields.io/badge/link-fnixos-blue)](https://github.com/anxng/fnixos)
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** September 24, 2025

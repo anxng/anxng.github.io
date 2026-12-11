@@ -490,5 +490,5 @@ Keep this cheat sheet handy, practice daily, and soon neovim keybindings will be
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** April 17, 2026

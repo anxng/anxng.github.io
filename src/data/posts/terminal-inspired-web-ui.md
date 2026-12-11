@@ -62,5 +62,5 @@ const handleKeyDown = (event) => {
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** January 15, 2025

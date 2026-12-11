@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const STORAGE_KEY = 'andev0x-theme';
+const STORAGE_KEY = 'anxng-theme';
 const QUERY = '(prefers-color-scheme: dark)';
 
 const systemTheme = (): 'light' | 'dark' =>

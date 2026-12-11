@@ -179,5 +179,5 @@ git clone git@github-work:your-org/your-repo.git
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** July 3, 2025

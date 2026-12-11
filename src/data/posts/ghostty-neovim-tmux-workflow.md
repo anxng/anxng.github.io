@@ -110,5 +110,5 @@ It's easier to make an informed choice when you've experienced both sides of it.
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** March 4, 2026

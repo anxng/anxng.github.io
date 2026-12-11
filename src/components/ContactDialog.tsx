@@ -109,7 +109,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
           email: fields.email.trim(),
           subject: threadSubject,
           message: fields.message.trim(),
-          _subject: `[andev0x] ${threadSubject}`,
+          _subject: `[anxng] ${threadSubject}`,
           _gotcha: data.get('_gotcha') ?? '',
         }),
       });

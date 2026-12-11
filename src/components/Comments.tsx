@@ -10,7 +10,7 @@ import React, { useEffect, useRef, useState } from 'react';
  * One-time setup on GitHub: Discussions must be enabled and the giscus app
  * (https://github.com/apps/giscus) must be installed on the repository.
  */
-const REPO = import.meta.env.VITE_GISCUS_REPO || 'andev0x/andev0x.github.io';
+const REPO = import.meta.env.VITE_GISCUS_REPO || 'anxng/anxng.github.io';
 const REPO_ID = import.meta.env.VITE_GISCUS_REPO_ID || 'R_kgDOPEs9-w';
 const CATEGORY = import.meta.env.VITE_GISCUS_CATEGORY || 'Announcements';
 const CATEGORY_ID = import.meta.env.VITE_GISCUS_CATEGORY_ID || 'DIC_kwDOPEs9-84DJOeS';

@@ -15,7 +15,7 @@ export function githubPagesPlugin(): Plugin {
   let outDir = ''
 
   return {
-    name: 'andev0x:github-pages',
+    name: 'anxng:github-pages',
     apply: 'build',
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir)

@@ -93,5 +93,5 @@ MDX for content, FlexSearch for search, Zustand for state, SSG for performance. 
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** April 5, 2026

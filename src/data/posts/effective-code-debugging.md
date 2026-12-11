@@ -106,5 +106,5 @@ Debugging is a skill that improves with practice and reflection. By following a 
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** July 1, 2025

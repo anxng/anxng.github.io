@@ -126,5 +126,5 @@ And the engineers who've been writing it for years are about to become very valu
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** June 24, 2026

@@ -1,4 +1,4 @@
-# andev0x — terminal tech blog
+# anxng — terminal tech blog
 
 A fully static, keyboard-first blog built with React, Vite and Tailwind CSS.
 Posts are markdown files compiled into the bundle at build time; there is no
@@ -160,14 +160,14 @@ reloads resolve entirely in the browser. The build also copies `index.html` to
 and deploys `dist/` with `actions/deploy-pages@v4`. No Go, Docker or database
 steps are involved.
 
-This repository is the `andev0x.github.io` user site, so the Vite base path
+This repository is the `anxng.github.io` user site, so the Vite base path
 stays `/`.
 
 ## Comments (Giscus)
 
 Comments are rendered by `src/components/Comments.tsx` and are configured for:
 
-- repository: `andev0x/andev0x.github.io`
+- repository: `anxng/anxng.github.io`
 - category: `Announcements`
 - mapping: `specific`, using the post id as the discussion term
 

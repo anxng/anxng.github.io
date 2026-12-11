@@ -24,22 +24,22 @@ interface Social {
 export const SOCIALS: Social[] = [
   {
     label: 'GitHub',
-    handle: '@andev0x',
-    href: 'https://github.com/andev0x',
+    handle: '@anxng',
+    href: 'https://github.com/anxng',
     icon: Github,
     blurb: 'code, issues, dotfiles',
   },
   {
     label: 'Bluesky',
-    handle: '@anvndev.bsky.social',
-    href: 'https://bsky.app/profile/anvndev.bsky.social',
+    handle: '@anxng.bsky.social',
+    href: 'https://bsky.app/profile/anxng.bsky.social',
     icon: Send,
     blurb: 'quick replies, short notes',
   },
   {
     label: 'Mastodon',
-    handle: '@anvndev',
-    href: 'https://mastodon.social/@anvndev',
+    handle: '@anxng',
+    href: 'https://mastodon.social/@anxng',
     icon: Rss,
     blurb: 'longer posts, no algorithm',
   },

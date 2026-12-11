@@ -659,8 +659,8 @@ function App() {
 
   useEffect(() => {
     document.title = openPost
-      ? `${openPost.title} — andev0x`
-      : 'andev0x — terminal tech blog';
+      ? `${openPost.title} — anxng`
+      : 'anxng — terminal tech blog';
   }, [openPost]);
 
   /* ---------------------------------------------------------------- view -- */

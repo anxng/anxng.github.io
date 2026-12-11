@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { Modal } from './Modal';
 
 const asciiArt = `
-  ──  a n d e v 0 x  ──
+  ──  a n x n g  ──
 `;
 
 const intro =
-  "Hi, I'm andev0x — I build backend systems and write about the tools I lean on: Neovim, containers, and the terminal.";
+  "Hi, I'm An Ng — I build backend systems and write about the tools I lean on: Neovim, containers, and the terminal.";
 
 const facts = [
-  ['user', 'andev0x'],
+  ['user', 'anxng'],
   ['os', 'macOS'],
   ['editor', 'Neovim'],
   ['shell', 'zsh + tmux'],
@@ -62,7 +62,7 @@ const AboutBody = () => {
   return (
     <div className="px-5 py-5">
       <h2 id="about-title" className="sr-only">
-        About andev0x
+        About anxng
       </h2>
 
       <div className="relative mb-4 overflow-hidden">

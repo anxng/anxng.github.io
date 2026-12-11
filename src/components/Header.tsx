@@ -37,7 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="font-display text-2xl leading-none text-fg transition-colors duration-150 hover:text-accent sm:text-3xl"
           >
-            andev0x
+            anxng
           </a>
           <span className="hidden truncate font-display text-base text-accent sm:inline">
             【アン】

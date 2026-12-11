@@ -42,7 +42,7 @@ That realization shifted something fundamental in how I think about editor confi
 
 ## Building nvimz
 
-The result of that shift is [nvimz](https://github.com/andev0x/nvimz) — a Neovim configuration built around Neovim 0.12's native APIs, with a deliberate preference for doing less through plugins and more through the editor itself.
+The result of that shift is [nvimz](https://github.com/anxng/nvimz) — a Neovim configuration built around Neovim 0.12's native APIs, with a deliberate preference for doing less through plugins and more through the editor itself.
 
 The philosophy isn't minimalism for its own sake. I'm not opposed to plugins — I still use a small number of them, chosen carefully for things the native API genuinely doesn't handle well. The goal is a different kind of discipline: before reaching for a plugin, ask whether the native tooling is actually insufficient, or whether it's just unfamiliar.
 
@@ -80,9 +80,9 @@ I'm not trying to convince anyone to abandon their current setup. The best Neovi
 
 But if you've ever felt like your editor configuration is managing you rather than the other way around — nvimz might be a useful reference point for thinking about what to remove.
 
-[![GitHub](https://img.shields.io/badge/github-andev0x/nvimz-blue?style=flat-square)](https://github.com/andev0x/nvimz)
+[![GitHub](https://img.shields.io/badge/github-anxng/nvimz-blue?style=flat-square)](https://github.com/anxng/nvimz)
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** May 10, 2026

@@ -65,7 +65,7 @@ This means you can:
 
 ## Demo
 
-![Guts terminal interface demonstration](https://raw.githubusercontent.com/andev0x/description-image-archive/refs/heads/main/guts/guts.gif)
+![Guts terminal interface demonstration](https://raw.githubusercontent.com/anxng/description-image-archive/refs/heads/main/guts/guts.gif)
 
 ## Navigation — Inspired by Vim
 
@@ -189,7 +189,7 @@ Getting started is simple.
 ### macOS (Homebrew)
 
 ```bash
-brew tap andev0x/tap
+brew tap anxng/tap
 brew install guts
 ```
 
@@ -277,9 +277,9 @@ If you value:
 
 Then Guts might fit naturally into your workflow.
 
-- [GitHub](https://github.com/andev0x/guts)
+- [GitHub](https://github.com/anxng/guts)
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** April 5, 2026

@@ -77,7 +77,7 @@ Install with [Lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
-  "andev0x/capytrace.nvim",
+  "anxng/capytrace.nvim",
   build = "make", -- Optional: for Go binary
   config = function()
     require("capytrace").setup({
@@ -91,7 +91,7 @@ Install with [Lazy.nvim](https://github.com/folke/lazy.nvim):
 Or build from source:
 
 ```bash
-git clone https://github.com/andev0x/capytrace.nvim.git
+git clone https://github.com/anxng/capytrace.nvim.git
 cd capytrace.nvim
 make go-mod-init
 make build
@@ -115,9 +115,9 @@ With community input, I'm exploring features like enhanced LSP integration, cust
 
 Thanks for exploring capytrace.nvim. Let's make debugging in Neovim smoother together!
 
-[![Neovim](https://img.shields.io/badge/link-capytrace.nvim-blue)](https://github.com/andev0x/capytrace.nvim)
+[![Neovim](https://img.shields.io/badge/link-capytrace.nvim-blue)](https://github.com/anxng/capytrace.nvim)
 
 ---
 
-**Written by:** [andev0x](https://github.com/andev0x)  
+**Written by:** [anxng](https://github.com/anxng)  
 **Last updated:** July 15, 2025
