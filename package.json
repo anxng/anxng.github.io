@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "preview:lowmem": "node scripts/dev-lowmem.mjs --dir dist --no-build --no-watch",
+    "assets:kunai": "node scripts/generate-kunai-assets.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -b --force"
   },

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Info, Keyboard, Mail, Moon, Search, Sun } from 'lucide-react';
+import { Sharingan } from './Sharingan';
 
 interface HeaderProps {
   theme: 'light' | 'dark';
@@ -28,7 +29,8 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/95 pt-[env(safe-area-inset-top,0px)]">
       <div className="container flex h-14 items-center gap-3">
         {/* Brand */}
-        <div className="flex min-w-0 items-baseline gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Sharingan size={28} className="shrink-0" />
           <a
             href="#main"
             onClick={(event) => {

@@ -1,14 +1,18 @@
 import React from 'react';
 import { SOCIALS } from '../data/socials';
+import { Sharingan } from './Sharingan';
 
 export const Footer: React.FC = () => (
   <footer className="mt-16 border-t border-border">
     <div className="container flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
-      <div>
-        <p className="font-display text-xl text-fg">anxng</p>
-        <p className="mt-0.5 font-mono text-[0.68rem] text-fg-subtle">
-          keyboard-first notes on software and systems
-        </p>
+      <div className="flex items-center gap-2.5">
+        <Sharingan size={24} className="shrink-0" />
+        <div>
+          <p className="font-display text-xl text-fg">anxng</p>
+          <p className="mt-0.5 font-mono text-[0.68rem] text-fg-subtle">
+            keyboard-first notes on software and systems
+          </p>
+        </div>
       </div>
 
       <ul className="flex items-center gap-1">

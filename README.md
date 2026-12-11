@@ -209,14 +209,16 @@ or deployed. The production site has no API dependency.
 
 ## Assets
 
-`public/` holds the shipped favicons and cursor. The original artwork lives in
-`assets/` and is not shipped. Regenerate the rasters with:
+`public/` holds the shipped favicons and cursor. All artwork is drawn from
+code, one geometry module per design: the title logo keeps the original
+green Sharingan-eye design (`src/utils/sharinganGeometry.mjs`, rendered
+live by `src/components/Sharingan.tsx` in the header/footer and rasterized
+into the favicons), and the kunai (`src/utils/kunaiGeometry.mjs`, rendered
+live by `src/components/Kunai.tsx` as the empty-state accent) becomes the
+cursor PNG. Regenerate the rasters with:
 
 ```bash
-inkscape --export-type=png --export-width=36 --export-height=36 \
-  --export-filename=public/kunai.png assets/kunai.svg
-inkscape --export-type=png --export-width=192 --export-height=192 \
-  --export-filename=public/favicon-192.png assets/sharingan-shisui.svg
+npm run assets:kunai
 ```
 
 Fonts are self-hosted in `public/fonts/` (see Stack); images rendered from

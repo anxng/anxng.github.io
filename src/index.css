@@ -118,10 +118,11 @@
      interactive element, and leaves the native tap affordances alone.
      Declared once here instead of on `*` so the browser does not have to
      re-resolve an image for every element.
-     The 36px PNG is generated from assets/kunai.svg (see README notes). */
+     The 36px PNG is code-drawn by scripts/generate-kunai-assets.mjs from
+     src/utils/kunaiGeometry.mjs (blade tip lands at 4,4 — the hotspot). */
   @media (hover: hover) and (pointer: fine) {
     body {
-      cursor: url('/kunai.png') 4 2, auto;
+      cursor: url('/kunai.png') 4 4, auto;
     }
 
     a,
@@ -130,7 +131,7 @@
     textarea,
     select,
     [role='button'] {
-      cursor: url('/kunai.png') 4 2, pointer;
+      cursor: url('/kunai.png') 4 4, pointer;
     }
   }
 
