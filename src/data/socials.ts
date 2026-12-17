@@ -39,7 +39,7 @@ export const SOCIALS: Social[] = [
   {
     label: 'Mastodon',
     handle: '@anxng',
-    href: 'https://mastodon.social/@anxng',
+    href: 'https://hachyderm.io/@anxng',
     icon: Rss,
     blurb: 'longer posts, no algorithm',
   },
