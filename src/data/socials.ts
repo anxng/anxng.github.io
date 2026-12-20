@@ -1,5 +1,10 @@
-import { Github, Rss, Send } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
+import {
+  BlueskyIcon,
+  GithubIcon,
+  MastodonIcon,
+} from '../components/SocialIcons';
+import type { SocialIconProps } from '../components/SocialIcons';
 
 interface Social {
   /** Human-facing platform name, used as the visible label. */
@@ -7,7 +12,7 @@ interface Social {
   /** Platform-agnostic account id, shown next to the label so a reader knows which account to open. */
   handle: string;
   href: string;
-  icon: LucideIcon;
+  icon: ComponentType<SocialIconProps>;
   /** What this channel is actually for — a bare icon says nothing about whether a DM is welcome. */
   blurb: string;
 }
@@ -26,21 +31,21 @@ export const SOCIALS: Social[] = [
     label: 'GitHub',
     handle: '@anxng',
     href: 'https://github.com/anxng',
-    icon: Github,
+    icon: GithubIcon,
     blurb: 'code, issues, dotfiles',
   },
   {
     label: 'Bluesky',
     handle: '@anxng.bsky.social',
     href: 'https://bsky.app/profile/anxng.bsky.social',
-    icon: Send,
+    icon: BlueskyIcon,
     blurb: 'quick replies, short notes',
   },
   {
     label: 'Mastodon',
     handle: '@anxng',
     href: 'https://hachyderm.io/@anxng',
-    icon: Rss,
+    icon: MastodonIcon,
     blurb: 'longer posts, no algorithm',
   },
 ];

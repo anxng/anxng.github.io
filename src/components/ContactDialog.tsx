@@ -191,7 +191,6 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                 >
                   <Icon
                     size={15}
-                    strokeWidth={1.75}
                     aria-hidden="true"
                     className="mt-0.5 shrink-0 text-fg-subtle transition-colors group-hover:text-accent"
                   />

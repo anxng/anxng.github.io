@@ -25,7 +25,7 @@ export const Footer: React.FC = () => (
               aria-label={label}
               className="grid h-9 w-9 place-items-center rounded-md border border-transparent text-fg-muted transition-colors duration-150 hover:border-border hover:bg-elevated hover:text-accent"
             >
-              <Icon size={16} strokeWidth={1.75} />
+              <Icon size={16} aria-hidden="true" />
             </a>
           </li>
         ))}
