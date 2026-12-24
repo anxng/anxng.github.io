@@ -49,6 +49,28 @@ export default {
         ],
         display: ['VT323', 'ui-monospace', 'monospace'],
       },
+      // Type scale — the only font sizes in the app. Standard steps keep
+      // Tailwind's values (xs 12, sm 14, base 16, lg 18, xl 20, 2xl 24,
+      // 3xl 30, 4xl 36, 5xl 48); these add the steps the dense mono UI
+      // actually uses, so nothing needs an arbitrary `text-[...]`:
+      //   micro    10px  uppercase badges/labels (was 0.55–0.62rem ad hoc)
+      //   caption  11px  muted metadata/status text (was 0.65–0.7rem ad hoc)
+      //   display-*      VT323 only. VT323's glyphs sit small on the em, so
+      //                  at a mono size a heading reads ~25% smaller than
+      //                  intended; these steps carry that compensation.
+      //                  Same role = same token everywhere (section
+      //                  headings: display-sm → sm:display-md, card titles:
+      //                  display-xs → sm:display-sm, article title:
+      //                  display-lg → sm:display-xl).
+      fontSize: {
+        micro: ['0.625rem', { lineHeight: '1.2' }],
+        caption: ['0.6875rem', { lineHeight: '1.35' }],
+        'display-xs': ['1.375rem', { lineHeight: '1.15' }],
+        'display-sm': ['1.75rem', { lineHeight: '1.1' }],
+        'display-md': ['2.25rem', { lineHeight: '1.1' }],
+        'display-lg': ['3rem', { lineHeight: '1.05' }],
+        'display-xl': ['3.75rem', { lineHeight: '1.05' }],
+      },
       boxShadow: {
         panel: 'var(--shadow-panel)',
         pop: 'var(--shadow-pop)',
