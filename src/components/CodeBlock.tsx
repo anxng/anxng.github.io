@@ -97,13 +97,13 @@ const CodeBlockBase: React.FC<CodeBlockProps> = ({ code, language }) => {
   return (
     <div className="code-frame group/code" ref={frameRef}>
       <div className="flex items-center justify-between border-b border-border px-4 py-1.5">
-        <span className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-fg-subtle">
+        <span className="font-mono text-caption uppercase tracking-[0.14em] text-fg-subtle">
           {resolved ?? 'text'}
         </span>
         <button
           type="button"
           onClick={copy}
-          className="rounded px-1.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-fg-subtle transition-colors duration-150 hover:bg-elevated hover:text-accent"
+          className="rounded px-1.5 py-0.5 font-mono text-caption uppercase tracking-[0.14em] text-fg-subtle transition-colors duration-150 hover:bg-elevated hover:text-accent"
         >
           {copied ? 'copied' : 'copy'}
         </button>
