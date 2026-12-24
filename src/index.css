@@ -107,7 +107,7 @@
   }
 
   body {
-    @apply bg-canvas text-fg font-mono antialiased;
+    @apply bg-canvas text-fg font-mono text-base antialiased;
     min-height: 100dvh;
     overflow-x: hidden;
     text-rendering: auto;
@@ -229,11 +229,11 @@
 
   .kbd {
     @apply inline-flex min-w-[1.5rem] items-center justify-center rounded border border-border-strong
-           bg-elevated px-1.5 py-0.5 font-mono text-[0.7rem] leading-none text-fg-muted;
+           bg-elevated px-1.5 py-0.5 font-mono text-caption leading-none text-fg-muted;
   }
 
   .eyebrow {
-    @apply font-pixel text-[0.6rem] uppercase tracking-[0.18em] text-fg-subtle;
+    @apply font-pixel text-micro uppercase tracking-[0.18em] text-fg-subtle;
   }
 
   .link {
@@ -265,7 +265,7 @@
      ========================================================================== */
 
   .prose {
-    @apply text-[0.95rem] leading-[1.75] text-fg;
+    @apply text-base leading-[1.75] text-fg;
     overflow-wrap: break-word;
   }
 
@@ -283,16 +283,16 @@
   }
 
   .prose h1 {
-    @apply mt-0 text-3xl sm:text-4xl;
+    @apply mt-0 text-display-md sm:text-display-lg;
   }
   .prose h2 {
-    @apply text-2xl sm:text-3xl;
+    @apply text-display-sm sm:text-display-md;
   }
   .prose h3 {
-    @apply text-xl sm:text-2xl;
+    @apply text-display-xs sm:text-display-sm;
   }
   .prose h4 {
-    @apply text-lg;
+    @apply text-display-xs;
   }
 
   .prose h2,
@@ -361,7 +361,7 @@
   }
 
   .prose pre {
-    @apply overflow-x-auto rounded-xl border border-border bg-elevated p-4 text-[0.85rem] leading-relaxed;
+    @apply overflow-x-auto rounded-xl border border-border bg-elevated p-4 text-sm leading-relaxed;
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 
@@ -381,7 +381,7 @@
 
   .code-frame pre {
     @apply m-0 overflow-x-auto rounded-none border-0 bg-transparent py-4 pl-4 pr-3
-           text-left font-mono text-[0.85rem] leading-relaxed;
+           text-left font-mono text-sm leading-relaxed;
     /* Shells, Nix and YAML all rely on column alignment; 2 matches the width
        the bodies are written at and keeps a stray tab from jumping a block. */
     tab-size: 2;
