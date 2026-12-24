@@ -74,13 +74,13 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
             posts
             <span className="kbd ml-0.5">q</span>
           </button>
-          <span className="truncate font-mono text-[0.7rem] text-fg-subtle">{post.title}</span>
+          <span className="truncate font-mono text-caption text-fg-subtle">{post.title}</span>
         </div>
       </div>
 
       <div className="container max-w-3xl pt-8">
         <header className="mb-8">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.7rem] text-fg-subtle">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-caption text-fg-subtle">
             <span className="inline-flex items-center gap-1">
               <Calendar size={11} strokeWidth={1.75} aria-hidden="true" />
               <time dateTime={post.date}>{formatLongDate(post.date)}</time>
@@ -96,13 +96,13 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
               </span>
             )}
             {post.featured && (
-              <span className="rounded border border-accent/40 px-1.5 py-0.5 text-[0.6rem] uppercase tracking-[0.12em] text-accent">
+              <span className="rounded border border-accent/40 px-1.5 py-0.5 text-micro uppercase tracking-[0.12em] text-accent">
                 featured
               </span>
             )}
           </div>
 
-          <h1 className="mt-3 font-display text-4xl leading-[1.1] text-fg sm:text-5xl">
+          <h1 className="mt-3 font-display text-display-lg leading-[1.1] text-fg sm:text-display-xl">
             {post.title}
           </h1>
 
@@ -115,7 +115,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
               {post.tags.map((tag) => (
                 <li
                   key={tag}
-                  className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 font-mono text-[0.65rem] text-fg-subtle"
+                  className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 font-mono text-caption text-fg-subtle"
                 >
                   <Tag size={9} strokeWidth={2} aria-hidden="true" />
                   {tag}
@@ -146,7 +146,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
         <RelatedArticles post={post} onOpen={onOpenPost} />
 
         <section className="mt-14">
-          <h2 className="mb-3 font-display text-2xl text-fg">comments</h2>
+          <h2 className="mb-3 font-display text-display-sm text-fg sm:text-display-md">comments</h2>
           <Comments term={post.id} />
         </section>
 

@@ -32,7 +32,7 @@ const inputClass =
   'w-full rounded-md border border-border bg-canvas px-3 py-2 font-mono text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60';
 
 const labelClass =
-  'mb-1 block font-mono text-[0.68rem] text-fg-subtle';
+  'mb-1 block font-mono text-caption text-fg-subtle';
 
 interface ContactDialogProps {
   open: boolean;
@@ -174,7 +174,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
           hi? Send a note — it lands in the same inbox as the site.
         </p>
 
-        <p className="mb-2 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
+        <p className="mb-2 font-mono text-micro uppercase tracking-[0.14em] text-fg-subtle">
           or reach me directly
         </p>
 
@@ -196,15 +196,15 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                   />
 
                   <span className="min-w-0">
-                    <span className="block truncate font-mono text-[0.68rem] text-fg">
+                    <span className="block truncate font-mono text-caption text-fg">
                       {label}
                     </span>
 
-                    <span className="mt-0.5 block truncate font-mono text-[0.62rem] text-accent">
+                    <span className="mt-0.5 block truncate font-mono text-micro text-accent">
                       {handle}
                     </span>
 
-                    <span className="mt-1 block truncate font-mono text-[0.6rem] text-fg-subtle">
+                    <span className="mt-1 block truncate font-mono text-micro text-fg-subtle">
                       {blurb}
                     </span>
                   </span>
@@ -219,7 +219,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
             role="status"
             className="rounded-lg border border-accent/50 bg-accent/10 px-4 py-6 text-center"
           >
-            <p className="font-display text-xl text-fg">
+            <p className="font-display text-display-sm text-fg">
               message sent
             </p>
 
@@ -322,7 +322,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
 
               <p
                 id="contact-message-count"
-                className="mt-1 text-right font-mono text-[0.62rem] text-fg-subtle"
+                className="mt-1 text-right font-mono text-micro text-fg-subtle"
               >
                 {fields.message.length}/{MAX_MESSAGE}
               </p>
@@ -371,7 +371,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                   : 'send message'}
               </button>
 
-              <p className="inline-flex items-center gap-1.5 font-mono text-[0.62rem] text-fg-subtle">
+              <p className="inline-flex items-center gap-1.5 font-mono text-micro text-fg-subtle">
                 <Mail
                   size={11}
                   strokeWidth={1.75}
@@ -384,7 +384,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
             <p
               role={invalid ? 'alert' : undefined}
               aria-live="polite"
-              className={`mt-3 font-mono text-[0.68rem] ${
+              className={`mt-3 font-mono text-caption ${
                 invalid ? 'text-accent' : 'sr-only'
               }`}
             >

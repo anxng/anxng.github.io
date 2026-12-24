@@ -62,7 +62,7 @@ const Section: React.FC<{
 }> = ({ title, count, id, children }) => (
   <section className="mb-12 last:mb-0">
     <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 className="font-display text-2xl text-fg sm:text-3xl">{title}</h2>
+      <h2 className="font-display text-display-sm text-fg sm:text-display-md">{title}</h2>
       <p className="shrink-0 font-mono text-xs text-fg-subtle">
         {count} post{count === 1 ? '' : 's'}
       </p>
@@ -752,7 +752,7 @@ function App() {
         ) : (
           <>
             <div className="mb-6 flex items-baseline justify-between gap-4">
-              <h1 className="font-display text-2xl text-fg sm:text-3xl">{heading}</h1>
+              <h1 className="font-display text-display-sm text-fg sm:text-display-md">{heading}</h1>
               <p className="shrink-0 font-mono text-xs text-fg-subtle">
                 {visible.length} post{visible.length === 1 ? '' : 's'}
               </p>

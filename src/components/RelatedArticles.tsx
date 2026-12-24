@@ -35,7 +35,7 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
   return (
     <section className="mt-14" aria-labelledby="related-title">
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id="related-title" className="font-display text-2xl text-fg">
+        <h2 id="related-title" className="font-display text-display-sm text-fg sm:text-display-md">
           related articles
         </h2>
         <p className="shrink-0 font-mono text-xs text-fg-subtle">
@@ -59,11 +59,11 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-lg leading-snug text-fg transition-colors duration-150 group-hover:text-accent">
+                <span className="block font-display text-display-xs leading-snug text-fg transition-colors duration-150 group-hover:text-accent">
                   {item.title}
                 </span>
 
-                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.65rem] text-fg-subtle">
+                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-caption text-fg-subtle">
                   <time dateTime={item.date}>{formatIsoDate(item.date)}</time>
                   {item.categories.length > 0 && (
                     <>
@@ -77,13 +77,13 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
 
                 {reason.kind === 'tag' ? (
                   <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
+                    <span className="font-mono text-micro uppercase tracking-[0.14em] text-fg-subtle">
                       shares
                     </span>
                     {reason.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded border border-accent/30 bg-accent/[0.08] px-1.5 py-0.5 font-mono text-[0.62rem] text-accent"
+                        className="rounded border border-accent/30 bg-accent/[0.08] px-1.5 py-0.5 font-mono text-micro text-accent"
                       >
                         {tag}
                       </span>
@@ -91,13 +91,13 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
                   </span>
                 ) : (
                   <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
+                    <span className="font-mono text-micro uppercase tracking-[0.14em] text-fg-subtle">
                       same topic
                     </span>
                     {reason.categories.map((name) => (
                       <span
                         key={name}
-                        className="rounded border border-border bg-elevated px-1.5 py-0.5 font-mono text-[0.62rem] text-fg-muted"
+                        className="rounded border border-border bg-elevated px-1.5 py-0.5 font-mono text-micro text-fg-muted"
                       >
                         {name}
                       </span>

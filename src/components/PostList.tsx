@@ -49,7 +49,7 @@ const PostListBase: React.FC<PostListProps> = ({
     return (
       <div className="panel rounded-xl px-6 py-12 text-center">
         <Kunai size={64} animated className="mx-auto mb-4 block" />
-        <p className="font-display text-2xl text-fg">no posts found</p>
+        <p className="font-display text-display-sm text-fg sm:text-display-md">no posts found</p>
         <p className="mt-1 font-mono text-xs text-fg-subtle">
           nothing matches the current search or filter
         </p>

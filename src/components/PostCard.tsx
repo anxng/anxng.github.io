@@ -61,7 +61,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
         }`}
       />
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] text-fg-subtle">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-caption text-fg-subtle">
         <span className="tabular-nums text-accent">
           {String(index + 1).padStart(2, '0')}
         </span>
@@ -80,7 +80,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
           </span>
         )}
         {post.featured && (
-          <span className="ml-auto rounded border border-accent/40 px-1.5 py-0.5 text-[0.6rem] uppercase tracking-[0.12em] text-accent">
+          <span className="ml-auto rounded border border-accent/40 px-1.5 py-0.5 text-micro uppercase tracking-[0.12em] text-accent">
             featured
           </span>
         )}
@@ -89,7 +89,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
       {/* The heading button is the single focusable target; its ::after covers
           the card so the whole surface is clickable and screen readers get a
           real link/button instead of a click handler on a div. */}
-      <h2 className="mt-2 font-display text-xl leading-tight text-fg sm:text-2xl">
+      <h2 className="mt-2 font-display text-display-xs leading-tight text-fg sm:text-display-sm">
         <button
           type="button"
           onClick={() => onOpen(post)}
@@ -108,7 +108,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
           {post.tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 font-mono text-[0.65rem] text-fg-subtle"
+              className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 font-mono text-caption text-fg-subtle"
             >
               <Tag size={9} strokeWidth={2} aria-hidden="true" />
               {tag}

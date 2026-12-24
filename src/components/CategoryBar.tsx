@@ -42,7 +42,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     <div className="border-b border-border bg-canvas/60">
       <div className="container flex items-center gap-3 py-2">
         {/* Status line */}
-        <p className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden font-mono text-[0.7rem] text-fg-subtle">
+        <p className="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden font-mono text-caption text-fg-subtle">
           <span className="shrink-0 text-accent">cat:</span>
           <span className={`shrink-0 ${filtered ? 'text-fg' : ''}`}>
             {activeCategory ?? 'all'}
@@ -58,7 +58,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           aria-expanded={isOpen}
           aria-controls="category-panel"
           aria-keyshortcuts="c"
-          className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-[0.7rem] text-fg-muted transition-colors duration-150 hover:border-accent/50 hover:text-fg"
+          className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-caption text-fg-muted transition-colors duration-150 hover:border-accent/50 hover:text-fg"
         >
           categories
           <ChevronDown
@@ -102,7 +102,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
               ))}
             </div>
 
-            <p className="mt-2 font-mono text-[0.65rem] text-fg-subtle">
+            <p className="mt-2 font-mono text-caption text-fg-subtle">
               <span className="kbd">c</span> toggle · <span className="kbd">Esc</span> close
             </p>
           </div>

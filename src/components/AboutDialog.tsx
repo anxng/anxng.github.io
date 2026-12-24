@@ -69,7 +69,7 @@ const AboutBody = () => {
         <div className="overflow-x-auto">
           <pre
             aria-hidden="true"
-            className="select-none font-mono text-[0.55rem] leading-[1.15] text-accent/85 sm:text-[0.7rem]"
+            className="select-none font-mono text-micro leading-[1.15] text-accent/85 sm:text-caption"
           >
             {lines.map((line, row) => (
               <span key={row} className="block whitespace-pre">

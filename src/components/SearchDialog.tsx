@@ -188,7 +188,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
                 onClick={() => commit(result)}
               >
                 <span
-                  className={`shrink-0 font-mono text-[0.6rem] ${active ? 'text-accent' : 'text-fg-subtle'}`}
+                  className={`shrink-0 font-mono text-micro ${active ? 'text-accent' : 'text-fg-subtle'}`}
                   aria-hidden="true"
                 >
                   {active ? '❯' : ' '}
@@ -197,7 +197,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
                   <span className="block truncate text-sm font-medium">
                     {highlight(result.item.title, term)}
                   </span>
-                  <span className="mt-0.5 flex items-center gap-2 font-mono text-[0.62rem] text-fg-subtle">
+                  <span className="mt-0.5 flex items-center gap-2 font-mono text-micro text-fg-subtle">
                     <time dateTime={result.item.date}>{formatIsoDate(result.item.date)}</time>
                     <span aria-hidden="true">·</span>
                     <span className="truncate">{result.item.categories.join(' / ')}</span>
@@ -206,7 +206,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
                   </span>
                 </span>
                 {result.item.featured && (
-                  <span className="shrink-0 rounded border border-accent/40 px-1.5 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-accent">
+                  <span className="shrink-0 rounded border border-accent/40 px-1.5 py-0.5 font-mono text-micro uppercase tracking-[0.12em] text-accent">
                     featured
                   </span>
                 )}
@@ -217,7 +217,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
       </div>
 
       {/* Hints */}
-      <div className="flex items-center gap-3 border-t border-border px-4 py-2 font-mono text-[0.62rem] text-fg-subtle">
+      <div className="flex items-center gap-3 border-t border-border px-4 py-2 font-mono text-micro text-fg-subtle">
         <span className="inline-flex items-center gap-1">
           <span className="kbd">↑</span>
           <span className="kbd">↓</span>

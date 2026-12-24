@@ -128,7 +128,7 @@ export const Comments: React.FC<CommentsProps> = ({ term }) => {
           </button>
         </div>
       )}
-      <p className="border-t border-border px-4 py-2 font-mono text-[0.65rem] text-fg-subtle">
+      <p className="border-t border-border px-4 py-2 font-mono text-caption text-fg-subtle">
         comments run on GitHub Discussions ·{' '}
         <a
           href={DISCUSSIONS_URL}

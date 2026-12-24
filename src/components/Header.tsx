@@ -37,14 +37,14 @@ export const Header: React.FC<HeaderProps> = ({
               event.preventDefault();
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}
-            className="font-display text-2xl leading-none text-fg transition-colors duration-150 hover:text-accent sm:text-3xl"
+            className="font-display text-display-sm leading-none text-fg transition-colors duration-150 hover:text-accent sm:text-display-md"
           >
             anxng
           </a>
-          <span className="hidden truncate font-display text-base text-accent sm:inline">
+          <span className="hidden truncate font-display text-display-xs text-accent sm:inline">
             【アン】
           </span>
-          <span className="hidden truncate text-[0.7rem] text-fg-subtle lg:inline">
+          <span className="hidden truncate text-caption text-fg-subtle lg:inline">
             a shadow never rests
           </span>
         </div>

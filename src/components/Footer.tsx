@@ -8,8 +8,8 @@ export const Footer: React.FC = () => (
       <div className="flex items-center gap-2.5">
         <Sharingan size={24} className="shrink-0" />
         <div>
-          <p className="font-display text-xl text-fg">anxng</p>
-          <p className="mt-0.5 font-mono text-[0.68rem] text-fg-subtle">
+          <p className="font-display text-display-sm text-fg">anxng</p>
+          <p className="mt-0.5 font-mono text-caption text-fg-subtle">
             keyboard-first notes on software and systems
           </p>
         </div>
@@ -33,7 +33,7 @@ export const Footer: React.FC = () => (
     </div>
 
     <div className="container pb-10">
-      <p className="font-mono text-[0.65rem] text-fg-subtle">
+      <p className="font-mono text-caption text-fg-subtle">
         © {new Date().getFullYear()} anxng
       </p>
     </div>

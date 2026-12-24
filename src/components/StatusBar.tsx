@@ -18,7 +18,7 @@ interface StatusBarProps {
   theme: 'light' | 'dark';
 }
 
-const cell = 'px-2 py-1 font-mono text-[0.65rem] leading-none';
+const cell = 'px-2 py-1 font-mono text-caption leading-none';
 
 /**
  * Fixed status line. Rendered as plain DOM so it costs nothing per keypress

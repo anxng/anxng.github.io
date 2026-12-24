@@ -15,7 +15,7 @@ const KeyCap: React.FC<{ keys: string }> = ({ keys }) => {
     <span className="flex shrink-0 items-center gap-0.5">
       {parts.map((part, index) => (
         <React.Fragment key={`${part}-${index}`}>
-          {index > 0 && <span className="text-[0.65rem] text-fg-subtle">·</span>}
+          {index > 0 && <span className="text-caption text-fg-subtle">·</span>}
           <kbd className="kbd">{part}</kbd>
         </React.Fragment>
       ))}
@@ -36,10 +36,10 @@ export const HelpOverlay: React.FC<HelpOverlayProps> = ({ open, onClose, binding
     <Modal open={open} onClose={onClose} labelledBy="help-title">
       <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div>
-          <h2 id="help-title" className="font-display text-2xl text-fg">
+          <h2 id="help-title" className="font-display text-display-sm text-fg sm:text-display-md">
             keyboard shortcuts
           </h2>
-          <p className="mt-0.5 font-mono text-[0.68rem] text-fg-subtle">
+          <p className="mt-0.5 font-mono text-caption text-fg-subtle">
             Neovim motions, adapted for reading
           </p>
         </div>
