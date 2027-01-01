@@ -198,8 +198,48 @@ VITE_GISCUS_CATEGORY_ID=DIC_...
 
 ## Contact form
 
-The contact dialog posts to Formspree when `VITE_FORMSPREE_ID` is set. Without
-it the form stays disabled.
+The contact dialog posts to the Formspree form `mvkrylna` by default; set
+`VITE_FORMSPREE_ID` (or the repository variable of the same name) to override
+it. The endpoint is assembled at runtime, validates fields client-side, caps
+every field, rejects control characters, traps two honeypots (`_gotcha` and a
+decoy `website` field — filled submissions are silently dropped without calling
+Formspree), enforces a fill-time floor and a per-browser 30s cooldown, disables
+the submit button while in flight, times out after 15s, and surfaces Formspree
+error responses.
+
+A reCAPTCHA v2 checkbox is rendered when `VITE_RECAPTCHA_SITE_KEY` is set.
+Create a v2 site key for `anxng.github.io`, enable CAPTCHA and paste the secret
+key under the form's **Custom reCAPTCHA** setting in Formspree:
+
+```bash
+VITE_RECAPTCHA_SITE_KEY=6Lc...
+```
+
+### Spam and secret handling
+
+This site is static and its source is public. The Formspree form id and the
+reCAPTCHA **site** key are public by design — they are sent to every visitor's
+browser and must not be treated as secrets. Never put a Formspree password/API
+token or a reCAPTCHA **secret** key in a `VITE_*` variable or anywhere in this
+repository; Vite inlines `VITE_*` into the public bundle.
+
+The client-side traps slow down scripted browsers, but only Formspree's
+server-side checks stop direct POSTs to the public endpoint. In the Formspree
+dashboard:
+
+1. Keep **Formshield** enabled (default on).
+2. Set **Restrict to Domain** to `anxng.github.io` in the project settings. This
+   uses the `Referer` header, so keep the site's referrer policy at
+   `strict-origin-when-cross-origin` (set in `build/securityMetaPlugin.ts`); do
+   not change it to `no-referrer`.
+3. Enable **Custom reCAPTCHA** for the form and store the secret key in
+   Formspree, not in this repo.
+
+The production build also adds a Content-Security-Policy `<meta>` tag and
+`referrer` metadata (`build/securityMetaPlugin.ts`), and the theme bootstrap
+lives in `public/theme-init.js` so the policy can disallow inline scripts.
+GitHub Pages cannot send headers, so `frame-ancestors`/`X-Frame-Options` are not
+available.
 
 ## Legacy backend
 
