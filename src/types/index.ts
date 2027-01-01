@@ -20,6 +20,8 @@ export interface PostMeta {
 export interface SearchResult {
   item: PostMeta;
   score?: number;
+  /** Context from the post body around the matched text, when searching content. */
+  snippet?: string;
 }
 
 export interface CategoryCount {

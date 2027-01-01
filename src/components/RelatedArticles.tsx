@@ -3,6 +3,7 @@ import type { PostMeta } from '../types';
 import { posts } from '../data/posts';
 import { formatIsoDate } from '../utils/format';
 import { relatedPosts } from '../utils/related';
+import { isPlainClick, postPath } from '../utils/postUrl';
 
 /** Picks shown before the section gives up and renders nothing. */
 const LIMIT = 3;
@@ -46,12 +47,16 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
       <ul className="grid gap-2">
         {related.map(({ post: item, reason }) => (
           <li key={item.id}>
-            {/* The row is one button rather than a div with a click handler:
-                a real focus stop for keyboard and screen-reader users, and the
-                whole surface is hit-testable without a pseudo-element. */}
-            <button
-              type="button"
-              onClick={() => onOpen(item)}
+            {/* A real anchor to the prerendered post URL: crawlers can follow
+                it, modifier clicks open a normal new tab, and plain clicks stay
+                in the SPA. */}
+            <a
+              href={postPath(item.id)}
+              onClick={(event) => {
+                if (!isPlainClick(event)) return;
+                event.preventDefault();
+                onOpen(item);
+              }}
               className="group flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left transition-[border-color,background-color] duration-200 ease-out hover:border-accent/50 hover:bg-accent/[0.04]"
             >
               <span className="mt-0.5 shrink-0 font-mono text-xs text-accent" aria-hidden="true">
@@ -105,7 +110,7 @@ export const RelatedArticles: React.FC<RelatedArticlesProps> = ({ post, onOpen }
                   </span>
                 )}
               </span>
-            </button>
+            </a>
           </li>
         ))}
       </ul>

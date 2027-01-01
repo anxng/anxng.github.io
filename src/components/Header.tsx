@@ -1,9 +1,10 @@
 import React from 'react';
 import { Info, Keyboard, Mail, Moon, Search, Sun } from 'lucide-react';
 import { Sharingan } from './Sharingan';
+import { isPlainClick } from '../utils/postUrl';
 
 interface HeaderProps {
-  theme: 'light' | 'dark';
+  onHome: () => void;
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onOpenHelp: () => void;
@@ -15,7 +16,7 @@ const iconButton =
   'grid h-9 w-9 place-items-center rounded-md border border-transparent text-fg-muted transition-colors duration-150 hover:border-border hover:bg-elevated hover:text-fg';
 
 export const Header: React.FC<HeaderProps> = ({
-  theme,
+  onHome,
   onToggleTheme,
   onOpenSearch,
   onOpenHelp,
@@ -32,10 +33,11 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex min-w-0 items-center gap-2.5">
           <Sharingan size={28} className="shrink-0" />
           <a
-            href="#main"
+            href="/"
             onClick={(event) => {
+              if (!isPlainClick(event)) return;
               event.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'auto' });
+              onHome();
             }}
             className="font-display text-display-sm leading-none text-fg transition-colors duration-150 hover:text-accent sm:text-display-md"
           >
@@ -51,11 +53,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Actions */}
         <div className="ml-auto flex items-center gap-1">
-          {/*
-            Contact leads the row: it was a ~250px form parked below the archive,
-            so the one thing a reader actually came for was the easiest thing to
-            miss. It is now a peer of About and Help — one key, no page furniture.
-          */}
           <button
             type="button"
             onClick={onOpenContact}
@@ -67,12 +64,6 @@ export const Header: React.FC<HeaderProps> = ({
             <Mail size={17} strokeWidth={1.75} />
           </button>
 
-          {/*
-            `/` opens the centred search popup. The button mirrors it rather than
-            owning a second, separate search UI — the drawer this replaced had no
-            result preview, so hitting `/` and the header button led to two
-            different experiences.
-          */}
           <button
             type="button"
             onClick={onOpenSearch}
@@ -88,15 +79,15 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onToggleTheme}
             className={iconButton}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            aria-label="Toggle theme"
             aria-keyshortcuts="d"
             title="Toggle theme  d"
           >
-            {theme === 'dark' ? (
-              <Sun size={17} strokeWidth={1.75} />
-            ) : (
-              <Moon size={17} strokeWidth={1.75} />
-            )}
+            {/* Both icons are in the DOM and the `.dark` class picks one, so
+                the prerendered article paints the right icon before hydration
+                without a theme-dependent client/server mismatch. */}
+            <Moon size={17} strokeWidth={1.75} className="dark:hidden" />
+            <Sun size={17} strokeWidth={1.75} className="hidden dark:block" />
           </button>
 
           <button

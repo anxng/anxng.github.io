@@ -25,3 +25,9 @@ declare module 'virtual:posts-manifest' {
   export function loadPostContent(id: string): Promise<string>;
   export default posts;
 }
+
+declare module 'virtual:posts-content' {
+  /** Raw markdown body of every post, keyed by post id. Loaded on demand. */
+  export const postBodies: Record<string, string>;
+  export default postBodies;
+}

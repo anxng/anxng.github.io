@@ -1,7 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ListTree } from 'lucide-react';
 import { tableOfContents, type TocEntry } from '../utils/toc';
-import { scrollToId } from '../utils/scroll';
 
 interface TableOfContentsProps {
   /** Every heading in the post, in document order. */
@@ -25,24 +24,44 @@ const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
    * screen spent on links rather than on the article, and it is the first thing
    * the browser has to lay out after the body arrives. The button is still the
    * first control in the panel, so opening it costs one tap.
+   *
+   * `null` means "not resolved yet": on the server (and the first client
+   * render) CSS chooses the state with `grid-rows-[0fr] sm:grid-rows-[1fr]`,
+   * then the effect snapshots the viewport into a boolean. Prerendered HTML
+   * therefore has the same height as the mounted app at every breakpoint and
+   * the TOC does not collapse/expand on load.
    */
-  const [isOpen, setIsOpen] = useState(
-    () => typeof window === 'undefined' || window.matchMedia('(min-width: 640px)').matches,
-  );
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
 
   const entries = tableOfContents(headings);
   const panelRef = useRef<HTMLDivElement>(null);
+  const isWideScreen = (): boolean =>
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches;
+
+  useEffect(() => {
+    if (isOpen !== null) return;
+    setIsOpen(isWideScreen());
+  }, [isOpen]);
 
   // The panel is collapsed with `grid-rows-[0fr]`, so its links are still in
   // the DOM. `inert` takes them out of the tab order and the accessibility
   // tree while they are clipped, without giving up the height animation.
   useEffect(() => {
-    if (panelRef.current) panelRef.current.inert = !isOpen;
+    if (panelRef.current) panelRef.current.inert = !(isOpen ?? isWideScreen());
   }, [isOpen]);
 
   if (entries.length < 2) return null;
 
   const panelId = 'article-toc';
+  const expanded = isOpen ?? isWideScreen();
+  const panelRows =
+    isOpen === null
+      ? 'grid-rows-[0fr] sm:grid-rows-[1fr]'
+      : isOpen
+        ? 'grid-rows-[1fr]'
+        : 'grid-rows-[0fr]';
+  const chevronClass =
+    isOpen === null ? 'rotate-0 sm:rotate-180' : isOpen ? 'rotate-180' : 'rotate-0';
 
   return (
     <nav
@@ -51,8 +70,8 @@ const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
     >
       <button
         type="button"
-        onClick={() => setIsOpen((value) => !value)}
-        aria-expanded={isOpen}
+        onClick={() => setIsOpen((value) => !(value ?? isWideScreen()))}
+        aria-expanded={expanded}
         aria-controls={panelId}
         className="flex w-full items-center gap-2 px-4 py-2.5 text-left font-mono text-xs text-fg-muted transition-colors duration-150 hover:text-fg"
       >
@@ -64,9 +83,7 @@ const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
           size={14}
           strokeWidth={2}
           aria-hidden="true"
-          className={`shrink-0 transition-transform duration-200 ease-out ${
-            isOpen ? 'rotate-180' : ''
-          }`}
+          className={`shrink-0 transition-transform duration-200 ease-out ${chevronClass}`}
         />
       </button>
 
@@ -74,9 +91,7 @@ const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
       <div
         id={panelId}
         ref={panelRef}
-        className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-        }`}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out ${panelRows}`}
       >
         <div className="overflow-hidden">
           <ol className="border-t border-border px-4 py-3">
@@ -84,12 +99,6 @@ const TableOfContentsBase: React.FC<TableOfContentsProps> = ({ headings }) => {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  onClick={(event) => {
-                    // Keep the `#/post/<id>` route intact — a native fragment
-                    // jump would replace it and break share/reload/back.
-                    event.preventDefault();
-                    scrollToId(id);
-                  }}
                   className={`block rounded px-2 py-1 font-mono text-xs leading-relaxed text-fg-muted transition-colors duration-150 hover:bg-accent/10 hover:text-fg ${
                     depth === 3 ? 'pl-6' : depth === 4 ? 'pl-10' : 'pl-2'
                   }`}

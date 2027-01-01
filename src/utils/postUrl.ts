@@ -1,47 +1,101 @@
 /**
- * Post links live in the URL *fragment*, not the path.
+ * Post links are real paths (`/post/<slug>/`), not fragments.
  *
- * The site is deployed as static files with no host-side rewrites, so a real
- * path (`/posts/foo`) would 404 on reload or on a shared link unless every URL
- * were rewritten to `index.html`. A fragment is resolved entirely by the browser
- * and costs the host nothing.
+ * A fragment (`#/post/<slug>`) is never sent to the server and search engines
+ * treat every fragment of a page as the same URL, so hash routes are invisible
+ * to indexing. Clean paths get their own prerendered HTML document, canonical
+ * URL and sitemap entry while still being navigated client-side with the
+ * History API — the keyboard-first SPA behaviour is unchanged.
  *
- * `#/post/<id>` rather than a bare `#<id>` so a post link can never collide with
- * a same-page anchor — post headings are slugified into ids (see `Markdown.tsx`),
- * so `#installation` is already a legitimate fragment.
+ * Older `#/post/<slug>` links are still recognised and rewritten to the path
+ * form on load, so previously shared links keep working.
  */
 
-const POST_ROUTE = /^#\/post\/(.+)$/;
+const POST_PATH = /^\/post\/([^/]+)$/;
+const LEGACY_POST_HASH = /^#\/post\/(.+)$/;
 
 /**
- * What the fragment means.
+ * What the current URL means.
  *
- * `other` exists so an in-page anchor (`#installation`, the `#main` skip link) is
- * never mistaken for "leave the post". Treating every unrecognised fragment as a
- * navigation back to the list would close an open post the moment a reader
- * followed a heading link.
+ * `other` is an unrecognised path; callers render a 404 rather than silently
+ * treating it as the home page.
  */
 export type Route =
   | { kind: 'post'; id: string }
   | { kind: 'list' }
   | { kind: 'other' };
 
-export const postFragment = (id: string): string => `#/post/${encodeURIComponent(id)}`;
+const safeDecode = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
 
-export const routeFromHash = (hash: string): Route => {
-  const match = POST_ROUTE.exec(hash);
-  if (match) return { kind: 'post', id: decodeURIComponent(match[1]) };
-  // `''` is the list. `'#'` is what some browsers leave behind after the
-  // fragment is cleared, and it means the same thing.
-  return hash === '' || hash === '#' ? { kind: 'list' } : { kind: 'other' };
+/** Site-relative path for a post, with a trailing slash for directory index hosting. */
+export const postPath = (id: string): string => `/post/${encodeURIComponent(id)}/`;
+
+const normalizePath = (pathname: string): string => {
+  let path = pathname || '/';
+  if (path.length > 1) path = path.replace(/\/+$/, '');
+  if (path === '/index.html' || path === '') return '/';
+  return path;
 };
 
 /**
- * Absolute URL for a post, for the clipboard.
- *
- * Built from `origin` + `pathname` rather than `href` so any fragment or query
- * the reader is currently sitting on is dropped instead of being baked into a
- * link that is supposed to point at a post.
+ * The old fragment route, or `null` when the URL is not a legacy post link.
+ * Only a root path is treated as legacy: a path route always wins.
  */
-export const postUrl = (id: string): string =>
-  `${window.location.origin}${window.location.pathname}${postFragment(id)}`;
+export const legacyPostId = (pathname: string, hash: string): string | null => {
+  if (normalizePath(pathname) !== '/') return null;
+  const match = LEGACY_POST_HASH.exec(hash);
+  if (!match) return null;
+  return safeDecode(match[1]);
+};
+
+export const routeFromLocation = (pathname: string, hash: string): Route => {
+  const path = normalizePath(pathname);
+
+  if (path === '/') {
+    const legacy = legacyPostId(pathname, hash);
+    return legacy !== null ? { kind: 'post', id: legacy } : { kind: 'list' };
+  }
+
+  const match = POST_PATH.exec(path);
+  if (match) return { kind: 'post', id: safeDecode(match[1]) };
+
+  return { kind: 'other' };
+};
+
+/**
+ * Absolute URL for a post, for the clipboard and canonical tags.
+ *
+ * Built from `origin` + path rather than `href` so any hash or query the
+ * reader is currently sitting on is dropped instead of being baked into a link
+ * that is supposed to point at a post.
+ */
+export const postUrl = (id: string): string => {
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  return `${origin}${postPath(id)}`;
+};
+
+/**
+ * Whether a click on an in-app anchor should be handled by the SPA rather than
+ * the browser. Modified clicks (new tab, copy link, etc.) and non-primary
+ * buttons stay native so the prerendered static page loads normally.
+ */
+export const isPlainClick = (event: {
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  defaultPrevented?: boolean;
+}): boolean =>
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey &&
+  !event.defaultPrevented;

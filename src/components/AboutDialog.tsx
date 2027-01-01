@@ -6,7 +6,7 @@ const asciiArt = `
 `;
 
 const intro =
-  "Hi, I'm An Ng — I build backend systems and write about the tools I lean on: Neovim, containers, and the terminal.";
+  "Hi, I'm An Ng (Albert) — I build backend systems and write about the tools I lean on: Neovim, containers, and the terminal.";
 
 const facts = [
   ['user', 'anxng'],

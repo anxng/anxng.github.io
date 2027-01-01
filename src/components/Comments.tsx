@@ -22,12 +22,15 @@ const DISCUSSIONS_URL = `https://github.com/${REPO}/discussions`;
 type Theme = 'light' | 'dark';
 
 const currentTheme = (): Theme =>
-  document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+    ? 'dark'
+    : 'light';
 
 interface CommentsProps {
   /**
-   * Stable discussion key. The site uses fragment routing, so the pathname is
-   * `/` for every article; the post id is the only unique identity available.
+   * Stable discussion key. Kept as the post id (not the URL path) so existing
+   * GitHub Discussions threads stay attached to the same article after the
+   * route moved from `#/post/<id>` to `/post/<id>/`.
    */
   term: string;
 }

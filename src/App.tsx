@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Header } from './components/Header';
 import { PostList } from './components/PostList';
@@ -6,6 +6,7 @@ import { ArticleSkeleton } from './components/ArticleSkeleton';
 import { Footer } from './components/Footer';
 import { StatusBar } from './components/StatusBar';
 import CategoryBar from './components/CategoryBar';
+import { Section } from './components/Section';
 import { useKeyboard, type KeyBinding } from './hooks/useKeyboard';
 import { useSearch } from './hooks/useSearch';
 import { useTheme } from './hooks/useTheme';
@@ -17,7 +18,8 @@ import {
   scrollToBottom,
   scrollToTop,
 } from './utils/scroll';
-import { postFragment, postUrl, routeFromHash } from './utils/postUrl';
+import { isPlainClick, legacyPostId, postPath, postUrl, routeFromLocation } from './utils/postUrl';
+import { applyDocumentMeta, homeSeo, notFoundSeo, postSeo } from './seo';
 
 /**
  * Route- and interaction-only surfaces stay out of the entry chunk: the
@@ -53,28 +55,28 @@ const FEATURED_LIMIT = 3;
 /** Cards shown in All Articles before the rest fold away behind the control. */
 const COLLAPSED_COUNT = 5;
 
-/** A titled block of the landing page (Featured, All Articles). */
-const Section: React.FC<{
-  title: string;
-  count: number;
-  id?: string;
-  children: ReactNode;
-}> = ({ title, count, id, children }) => (
-  <section className="mb-12 last:mb-0">
-    <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 className="font-display text-display-sm text-fg sm:text-display-md">{title}</h2>
-      <p className="shrink-0 font-mono text-xs text-fg-subtle">
-        {count} post{count === 1 ? '' : 's'}
-      </p>
-    </div>
-    {/* The fold control lives inside the section, so the region it controls is
-        the list itself rather than the wrapper. */}
-    <div id={id}>{children}</div>
-  </section>
-);
+/**
+ * The route the app is showing.
+ *
+ * `list` is the landing archive, `post` an article, and `notfound` an
+ * unrecognised path or a post id that no longer exists.
+ */
+type View =
+  | { kind: 'list' }
+  | { kind: 'post'; post: PostMeta }
+  | { kind: 'notfound' };
+
+const viewFromLocation = (): View => {
+  const route = routeFromLocation(window.location.pathname, window.location.hash);
+  if (route.kind === 'post') {
+    const post = findPostById(route.id);
+    return post ? { kind: 'post', post } : { kind: 'notfound' };
+  }
+  return route.kind === 'list' ? { kind: 'list' } : { kind: 'notfound' };
+};
 
 function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
   const {
     term,
     setTerm,
@@ -91,18 +93,12 @@ function App() {
   const [allExpanded, setAllExpanded] = useState(false);
   const [cursor, setCursor] = useState(0);
   /**
-   * Initialised from the fragment, not `null`.
-   *
-   * A shared `#/post/<id>` link used to paint the whole landing page for one
-   * frame and then swap it for the article in the mount effect. That is both a
-   * visible flash and a large layout shift on exactly the links people open
-   * from elsewhere. Reading the route during the first render means the
-   * article is what paints; the effect below still owns every later change.
+   * Read the route during the first render so a deep link paints the article
+   * (or the 404) immediately instead of flashing the landing page for a frame.
+   * The effect below owns every later URL change (Back/Forward, links).
    */
-  const [openPost, setOpenPost] = useState<PostMeta | null>(() => {
-    const route = routeFromHash(window.location.hash);
-    return route.kind === 'post' ? findPostById(route.id) : null;
-  });
+  const [view, setView] = useState<View>(viewFromLocation);
+  const openPost = view.kind === 'post' ? view.post : null;
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -136,41 +132,72 @@ function App() {
   /* ---------------------------------------------------------- deep links -- */
 
   /**
-   * The open post lives in the URL fragment, which is what makes a post
-   * shareable, reload-proof and back-button-able.
-   *
-   * `hashchange` is the only writer of `openPost`. Both the keyboard and the
-   * browser's back button only ever change the fragment, so routing every open
-   * and close through here keeps one source of truth — the two writing to
-   * `openPost` directly is how a URL and the page end up disagreeing, where the
-   * back button closes a post that was never opened or the address bar keeps
-   * naming a post that is no longer on screen.
+   * The route lives in the real pathname (`/post/<slug>/`), so every post has
+   * its own prerendered, indexable URL. In-app navigation pushes that path; the
+   * browser's Back/Forward fires `popstate`, which is the only external writer
+   * of `view`. Keeping one sync path means the address bar and the rendered
+   * article cannot disagree.
    */
   useEffect(() => {
-    const syncFromHash = () => {
-      const route = routeFromHash(window.location.hash);
-      // An in-page anchor (`#installation`, the `#main` skip link) is not a
-      // navigation intent. Leaving the post open is the only safe reading.
-      if (route.kind === 'other') return;
-      setOpenPost(route.kind === 'post' ? findPostById(route.id) : null);
+    const syncFromLocation = () => {
+      // A legacy `#/post/<id>` fragment can arrive after load too (edited URL,
+      // old bookmark in the same tab). Rewrite it to the clean path first.
+      const legacy = legacyPostId(window.location.pathname, window.location.hash);
+      if (legacy !== null) {
+        window.history.replaceState(null, '', postPath(legacy));
+      }
+
+      setView((previous) => {
+        const next = viewFromLocation();
+        if (previous.kind === next.kind) {
+          if (previous.kind !== 'post' || next.kind !== 'post') return previous;
+          if (previous.post.id === next.post.id) return previous;
+        }
+        return next;
+      });
     };
 
-    // A shared link or a reload lands here with a fragment already set, and no
-    // `hashchange` will fire for it.
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   const openPostById = useCallback((id: string) => {
-    window.location.hash = postFragment(id);
+    const post = findPostById(id);
+    window.history.pushState(null, '', postPath(id));
+    setView(post ? { kind: 'post', post } : { kind: 'notfound' });
   }, []);
 
   const closePost = useCallback(() => {
-    // Assigning an empty fragment clears it outright rather than leaving a bare
-    // `#` behind, and still fires `hashchange` for the listener above.
-    window.location.hash = '';
+    // Assigning the root path (with no fragment) clears any section anchor the
+    // reader followed inside the article and pushes a real history entry.
+    if (window.location.pathname !== '/' || window.location.hash) {
+      window.history.pushState(null, '', '/');
+    }
+    setView({ kind: 'list' });
   }, []);
+
+  const goHome = useCallback(() => {
+    if (window.location.pathname !== '/' || window.location.hash) {
+      window.history.pushState(null, '', '/');
+    }
+    setView({ kind: 'list' });
+    scrollToTop();
+  }, []);
+
+  /** Keep title, description, canonical, Open Graph and JSON-LD in step. */
+  useEffect(() => {
+    const meta =
+      view.kind === 'post'
+        ? postSeo(view.post)
+        : view.kind === 'notfound'
+          ? notFoundSeo()
+          : homeSeo();
+    applyDocumentMeta(meta);
+  }, [view]);
 
   /* ---------------------------------------------------------------- data -- */
 
@@ -364,8 +391,10 @@ function App() {
     if (isSearchOpen) return resetSearch();
     if (isCategoriesOpen) return setIsCategoriesOpen(false);
     if (openPost) return closePost();
+    if (view.kind === 'notfound') return goHome();
     if (isFiltering) resetSearch();
   }, [
+    goHome,
     isAboutOpen,
     isCategoriesOpen,
     isContactOpen,
@@ -375,6 +404,7 @@ function App() {
     openPost,
     resetSearch,
     closePost,
+    view.kind,
   ]);
 
   const backToList = useCallback(() => {
@@ -697,14 +727,6 @@ function App() {
   // has just disabled, so it stays a reference rather than a snapshot.
   const { pending } = useKeyboard(isOverlayOpen ? overlayBindings : bindings);
 
-  /* --------------------------------------------------------------- title -- */
-
-  useEffect(() => {
-    document.title = openPost
-      ? `${openPost.title} — anxng`
-      : 'anxng — terminal tech blog';
-  }, [openPost]);
-
   /* ---------------------------------------------------------------- view -- */
 
   const heading = isFiltering
@@ -725,7 +747,7 @@ function App() {
       </a>
 
       <Header
-        theme={theme}
+        onHome={goHome}
         onToggleTheme={toggleTheme}
         onOpenSearch={openSearch}
         onOpenHelp={() => setIsHelpOpen(true)}
@@ -733,7 +755,7 @@ function App() {
         onOpenContact={() => setIsContactOpen(true)}
       />
 
-      {openPost === null && (
+      {view.kind === 'list' && (
         <CategoryBar
           activeCategory={category}
           onSelectCategory={setCategory}
@@ -745,7 +767,30 @@ function App() {
       )}
 
       <main id="main" className="container flex-1 py-6">
-        {openPost ? (
+        {view.kind === 'notfound' ? (
+          <div className="panel mx-auto max-w-xl rounded-xl px-6 py-14 text-center">
+            <p className="font-mono text-caption uppercase tracking-[0.14em] text-accent">
+              error 404
+            </p>
+            <h1 className="mt-2 font-display text-display-md text-fg sm:text-display-lg">
+              page not found
+            </h1>
+            <p className="mt-2 font-mono text-xs leading-relaxed text-fg-subtle">
+              the post or page you asked for is not here
+            </p>
+            <a
+              href="/"
+              onClick={(event) => {
+                if (!isPlainClick(event)) return;
+                event.preventDefault();
+                goHome();
+              }}
+              className="mt-5 inline-flex items-center rounded-md border border-accent/50 px-3 py-1.5 font-mono text-xs text-accent transition-colors hover:bg-accent/10"
+            >
+              back to all posts
+            </a>
+          </div>
+        ) : openPost ? (
           <Suspense fallback={<ArticleSkeleton />}>
             <PostDetail post={openPost} onBack={backToList} onOpenPost={openPostDetail} />
           </Suspense>
@@ -832,17 +877,16 @@ function App() {
         )}
       </main>
 
-      {openPost === null && <Footer />}
+      {view.kind !== 'post' && <Footer />}
 
       <StatusBar
-        mode={openPost ? 'READ' : 'NORMAL'}
+        mode={view.kind === 'post' ? 'READ' : view.kind === 'notfound' ? '404' : 'NORMAL'}
         cursor={safeCursor}
         total={visible.length}
         category={category}
         searchTerm={term}
         pending={pending}
         notice={notice}
-        theme={theme}
       />
 
       {isHelpOpen && (

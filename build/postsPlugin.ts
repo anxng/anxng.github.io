@@ -13,6 +13,8 @@ const fm = require('front-matter') as (raw: string) => {
 
 const MANIFEST_ID = 'virtual:posts-manifest'
 const RESOLVED_MANIFEST_ID = `\0${MANIFEST_ID}`
+const CONTENT_ID = 'virtual:posts-content'
+const RESOLVED_CONTENT_ID = `\0${CONTENT_ID}`
 const POST_ID_PREFIX = 'virtual:post/'
 const POSTS_DIR = 'src/data/posts'
 
@@ -168,6 +170,9 @@ export function postsPlugin(): Plugin {
     const manifest = server.moduleGraph.getModuleById(RESOLVED_MANIFEST_ID)
     if (manifest) modules.push(manifest)
 
+    const content = server.moduleGraph.getModuleById(RESOLVED_CONTENT_ID)
+    if (content) modules.push(content)
+
     const post = readPosts().find(
       (candidate) => path.resolve(root, POSTS_DIR, candidate.file) === file,
     )
@@ -228,6 +233,7 @@ export function postsPlugin(): Plugin {
 
     resolveId(id) {
       if (id === MANIFEST_ID) return RESOLVED_MANIFEST_ID
+      if (id === CONTENT_ID) return RESOLVED_CONTENT_ID
       if (id.startsWith(POST_ID_PREFIX)) return `\0${id}`
       return null
     },
@@ -243,6 +249,18 @@ export function postsPlugin(): Plugin {
         if (!post) return null
         if (this.meta?.watchMode) this.addWatchFile(path.resolve(root, POSTS_DIR, post.file))
         return `export default ${JSON.stringify(post.body)};`
+      }
+
+      // Every post body in one module, used by the SSR prerenderer and by the
+      // on-demand full-text search index. Never imported by the initial client
+      // bundle: the search loader imports it dynamically.
+      if (id === RESOLVED_CONTENT_ID) {
+        if (this.meta?.watchMode) {
+          for (const post of posts) this.addWatchFile(path.resolve(root, POSTS_DIR, post.file))
+        }
+        return `export const postBodies = ${JSON.stringify(
+          Object.fromEntries(posts.map((post) => [post.id, post.body])),
+        )};\nexport default postBodies;`
       }
 
       if (id !== RESOLVED_MANIFEST_ID) return null

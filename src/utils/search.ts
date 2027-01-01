@@ -1,15 +1,15 @@
 import type { PostMeta, SearchResult } from '../types';
 
 /**
- * Fuzzy search over post *metadata*.
+ * Fuzzy search over post metadata and, when the lazy index is loaded, post
+ * bodies.
  *
  * This replaces `fuse.js`. Fuse builds a bitap index of every document and
  * every key, keeps it alive for the lifetime of the page, and ships ~12 kB of
- * machinery to do it. The corpus here is a few dozen posts of front matter,
- * so the index cost more than the searching it enabled.
+ * machinery to do it. The corpus here is a few dozen posts, so a small scorer
+ * is cheaper than the library.
  *
- * The scoring below is the same model Fuse uses, so the results a reader gets
- * are the results they got before:
+ * The scoring below is the same model Fuse uses:
  *
  *  - a query matches a field when the field contains the query with at most
  *    `threshold * query.length` edits (substitutions, insertions, deletions);
@@ -21,22 +21,23 @@ import type { PostMeta, SearchResult } from '../types';
  *    posts are ordered by it.
  *
  * Matching is an approximate *substring* match, not a loose subsequence: the
- * query has to appear in the field, near enough. A subsequence match would
- * find "docker" scattered across a paragraph, which is noise rather than a
- * result.
+ * query has to appear in the field, near enough.
  */
 
 /**
  * Field weights, in units of "one perfect match on a title".
  *
- * A title hit is worth more than a tag hit, a tag hit more than an excerpt
- * hit, and a category hit least — the same ranking the old index used.
+ * Body text sits below metadata on purpose: a title/excerpt/tag hit is a
+ * stronger signal of what the reader wants than a word somewhere in a long
+ * article. The low weight plus the length norm keeps a body-only match from
+ * outranking a metadata match.
  */
 const WEIGHTS = {
   title: 3,
   tags: 2,
   excerpt: 1.5,
   categories: 1,
+  content: 1,
 } as const;
 
 /** How many edits a match may cost, as a fraction of the query length. */
@@ -57,13 +58,12 @@ interface Field {
 interface IndexedPost {
   post: PostMeta;
   fields: Field[];
+  /** Readable body text, kept for match snippets only. */
+  text?: string;
 }
 
 /**
  * The field-length discount, `1 / sqrt(tokens)`, rounded to three decimals.
- *
- * A title of six words scores at ~0.41, an excerpt of thirty at ~0.18, so the
- * same number of edits is worth less in the long field.
  */
 const fieldNorm = (value: string): number => {
   const tokens = value.split(' ').filter(Boolean).length;
@@ -72,13 +72,30 @@ const fieldNorm = (value: string): number => {
   return Math.round(norm * 1000) / 1000;
 };
 
+/** Turn markdown into searchable prose while keeping code content and words. */
+export const normalizeMarkdown = (markdown: string): string =>
+  markdown
+    .replace(/```[^\n]*\n?/g, ' ')
+    .replace(/~~~[^\n]*\n?/g, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[`*_~]/g, '')
+    .replace(/^\s{0,3}>\s?/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 /**
  * Lowercased copies of the searchable fields.
  *
- * Built once per corpus and kept: lowercasing 24 posts on every keystroke
- * would allocate more than the search itself.
+ * Built once per corpus and kept: lowercasing on every keystroke would
+ * allocate more than the search itself.
  */
-export const buildIndex = (posts: PostMeta[]): IndexedPost[] =>
+export const buildIndex = (
+  posts: PostMeta[],
+  bodies?: Record<string, string> | null,
+): IndexedPost[] =>
   posts.map((post) => {
     const fields: Field[] = [];
 
@@ -88,19 +105,21 @@ export const buildIndex = (posts: PostMeta[]): IndexedPost[] =>
     };
     add(post.title, WEIGHTS.title);
     add(post.excerpt, WEIGHTS.excerpt);
-    // Tags and categories are lists: each entry is scored on its own, so a
-    // match in one tag is not diluted by the length of the others.
     for (const tag of post.tags) add(tag, WEIGHTS.tags);
     for (const category of post.categories) add(category, WEIGHTS.categories);
 
-    return { post, fields };
+    let text: string | undefined;
+    const body = bodies?.[post.id];
+    if (body !== undefined) {
+      text = normalizeMarkdown(body);
+      add(text, WEIGHTS.content);
+    }
+
+    return { post, fields, ...(text ? { text } : {}) };
   });
 
 /**
  * Scratch buffers for the edit-distance rows.
- *
- * Reused across every field and every keystroke: allocating two arrays per
- * field per keystroke is exactly the kind of churn the old index avoided.
  */
 let previousRow: number[] = [];
 let currentRow: number[] = [];
@@ -108,9 +127,6 @@ let currentRow: number[] = [];
 /**
  * Smallest number of edits that turns some substring of `text` into
  * `pattern`, or `Infinity` when that costs more than `maxDistance`.
- *
- * `previousRow[j]` holds the best cost of matching the pattern so far
- * against a substring of the text that ends at `j`.
  */
 const editDistance = (text: string, pattern: string, maxDistance: number): number => {
   const patternLength = pattern.length;
@@ -123,25 +139,19 @@ const editDistance = (text: string, pattern: string, maxDistance: number): numbe
     currentRow = new Array<number>(textLength + 1).fill(0);
   }
 
-  // Row 0: the empty pattern matches an empty substring anywhere, for free.
   previousRow.fill(0, 0, textLength + 1);
 
   for (let i = 1; i <= patternLength; i++) {
     currentRow[0] = i;
-    // The best cost in this row is never below the best cost of the row
-    // before it, so once it passes the budget no later row can recover.
     let best = i;
     const expected = pattern[i - 1];
 
     for (let j = 1; j <= textLength; j++) {
-      const cost =
-        expected === text[j - 1]
-          ? 0
-          : 1;
+      const cost = expected === text[j - 1] ? 0 : 1;
       const value = Math.min(
-        previousRow[j] + 1, // drop a pattern character
-        currentRow[j - 1] + 1, // skip a text character
-        previousRow[j - 1] + cost, // match or substitute
+        previousRow[j] + 1,
+        currentRow[j - 1] + 1,
+        previousRow[j - 1] + cost,
       );
       currentRow[j] = value;
       if (value < best) best = value;
@@ -163,26 +173,55 @@ const editDistance = (text: string, pattern: string, maxDistance: number): numbe
 
 /**
  * The score of `pattern` against one field, or `null` when it does not match.
- *
- * Three cases, in the order the old index distinguished them:
- *
- *  - the field *is* the query: an exact match, scored 0;
- *  - the field *contains* the query: still an exact match as far as the
- *    reader is concerned, but scored 0.001 so that a whole-field hit still
- *    outranks a hit inside a long field;
- *  - the field is close to the query: scored by the number of edits.
  */
 const fieldScore = (value: string, pattern: string, maxDistance: number): number | null => {
   if (value === pattern) return 0;
 
-  // A one-character query cannot be a match on its own: the run it would
-  // produce is too short to count.
   if (pattern.length < MIN_MATCH_LENGTH) return null;
 
   const distance = value.includes(pattern) ? 0 : editDistance(value, pattern, maxDistance);
   if (distance > maxDistance) return null;
 
   return Math.max(0.001, distance / pattern.length);
+};
+
+const SNIPPET_RADIUS = 90;
+
+/**
+ * A short window of body text around the query, for the result card. Only
+ * exact term hits get a snippet: a fuzzy-only hit has no honest substring to
+ * highlight.
+ */
+const buildSnippet = (text: string, pattern: string): string | undefined => {
+  const haystack = text.toLowerCase();
+  const terms = pattern.split(/\s+/).filter((term) => term.length >= MIN_MATCH_LENGTH);
+
+  let needle = haystack.includes(pattern) ? pattern : undefined;
+  if (!needle) {
+    for (const term of terms) {
+      if (haystack.includes(term)) {
+        needle = term;
+        break;
+      }
+    }
+  }
+  if (!needle) return undefined;
+
+  const at = haystack.indexOf(needle);
+  let start = Math.max(0, at - SNIPPET_RADIUS);
+  let end = Math.min(text.length, at + needle.length + SNIPPET_RADIUS);
+
+  if (start > 0) {
+    const space = text.indexOf(' ', start);
+    if (space !== -1 && space < at) start = space + 1;
+  }
+  if (end < text.length) {
+    const space = text.lastIndexOf(' ', end);
+    if (space > at) end = space;
+  }
+
+  const slice = text.slice(start, end).trim();
+  return `${start > 0 ? '…' : ''}${slice}${end < text.length ? '…' : ''}`;
 };
 
 /**
@@ -206,17 +245,16 @@ export const searchPosts = (index: IndexedPost[], query: string): SearchResult[]
       if (value === null) continue;
 
       matched = true;
-      // A whole-field hit is worth more than any fuzzy one, by a wide margin.
       const base = value === 0 ? Number.EPSILON : value;
       score *= Math.pow(base, field.weight * field.norm);
     }
 
-    if (matched) scored.push({ item: entry.post, score });
+    if (matched) {
+      const snippet = entry.text ? buildSnippet(entry.text, pattern) : undefined;
+      scored.push({ item: entry.post, score, ...(snippet ? { snippet } : {}) });
+    }
   }
 
-  // Lower is better. `Array.prototype.sort` is stable, so posts with the same
-  // score keep the manifest order (newest first) instead of shuffling between
-  // keystrokes.
   scored.sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
   return scored;
 };

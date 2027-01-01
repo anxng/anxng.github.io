@@ -3,6 +3,7 @@ import type { PostMeta } from '../types';
 import { formatIsoDate } from '../utils/format';
 import { highlight } from '../utils/highlight';
 import { prefetchPost } from '../utils/prefetch';
+import { isPlainClick, postPath } from '../utils/postUrl';
 import { Calendar, Clock, Folder, Tag } from 'lucide-react';
 
 interface PostCardProps {
@@ -10,11 +11,20 @@ interface PostCardProps {
   index: number;
   /** Raw search query; empty when no search is active. */
   query: string;
+  /** Body excerpt around a content match, when search matched the article text. */
+  snippet?: string;
   isCursor: boolean;
   onOpen: (post: PostMeta) => void;
 }
 
-const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, onOpen }) => {
+const PostCardBase: React.FC<PostCardProps> = ({
+  post,
+  index,
+  query,
+  snippet,
+  isCursor,
+  onOpen,
+}) => {
   const hoverTimer = useRef<number>();
 
   const cancelHover = () => {
@@ -35,7 +45,7 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
   React.useEffect(() => cancelHover, []);
 
   return (
-  <article
+    <article
       data-cursor={isCursor || undefined}
       aria-current={isCursor ? 'true' : undefined}
       onPointerEnter={(event) => {
@@ -86,22 +96,33 @@ const PostCardBase: React.FC<PostCardProps> = ({ post, index, query, isCursor, o
         )}
       </div>
 
-      {/* The heading button is the single focusable target; its ::after covers
-          the card so the whole surface is clickable and screen readers get a
-          real link/button instead of a click handler on a div. */}
+      {/* A real anchor, not a button: crawlers get a followable link to the
+          prerendered post page, while plain clicks stay client-side through
+          the History API. The `::after` overlay keeps the whole card clickable
+          and modified clicks still open in a new tab. */}
       <h2 className="mt-2 font-display text-display-xs leading-tight text-fg sm:text-display-sm">
-        <button
-          type="button"
-          onClick={() => onOpen(post)}
+        <a
+          href={postPath(post.id)}
+          onClick={(event) => {
+            if (!isPlainClick(event)) return;
+            event.preventDefault();
+            onOpen(post);
+          }}
           className="text-left transition-colors duration-150 after:absolute after:inset-0 after:content-[''] hover:text-accent"
         >
           {highlight(post.title, query)}
-        </button>
+        </a>
       </h2>
 
       <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-fg-muted">
         {highlight(post.excerpt, query)}
       </p>
+
+      {snippet && (
+        <p className="mt-1.5 line-clamp-2 font-mono text-xs leading-relaxed text-fg-subtle">
+          {highlight(snippet, query)}
+        </p>
+      )}
 
       {post.tags.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-1.5">

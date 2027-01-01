@@ -15,7 +15,6 @@ interface StatusBarProps {
    * exactly this.
    */
   notice: string;
-  theme: 'light' | 'dark';
 }
 
 const cell = 'px-2 py-1 font-mono text-caption leading-none';
@@ -32,7 +31,6 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   searchTerm,
   pending,
   notice,
-  theme,
 }) => {
   const searching = searchTerm.trim().length > 0;
 
@@ -70,7 +68,10 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         {/* Right side */}
         <span className="ml-auto flex items-center">
           <span className={`${cell} hidden text-fg-subtle md:inline`}>? shortcuts</span>
-          <span className={`${cell} border-l border-border text-fg-subtle`}>{theme}</span>
+          <span className={`${cell} border-l border-border text-fg-subtle`}>
+            <span className="dark:hidden">light</span>
+            <span className="hidden dark:inline">dark</span>
+          </span>
         </span>
       </div>
     </div>

@@ -128,7 +128,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
           value={term}
           onChange={(event) => onTermChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search title, excerpt, tags…"
+          placeholder="Search posts, tags, content…"
           aria-label="Search posts"
           aria-keyshortcuts="/"
           role="combobox"
@@ -168,7 +168,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
       >
         {rows.length === 0 ? (
           <p className="flex h-full items-center justify-center px-3 py-6 text-center font-mono text-xs text-fg-subtle">
-            {searching ? 'no posts match that query' : 'type to filter by title, excerpt, tag or category'}
+            {searching ? 'no posts match that query' : 'type to search titles, tags, or post content'}
           </p>
         ) : (
           rows.map((result, index) => {

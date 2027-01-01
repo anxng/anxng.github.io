@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:lowmem": "node scripts/dev-lowmem.mjs",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr --emptyOutDir && node scripts/prerender.mjs",
     "preview": "vite preview",
     "preview:lowmem": "node scripts/dev-lowmem.mjs --dir dist --no-build --no-watch",
     "assets:kunai": "node scripts/generate-kunai-assets.mjs",

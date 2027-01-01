@@ -74,6 +74,7 @@ const PostListBase: React.FC<PostListProps> = ({
             post={result.item}
             index={cursorStart + index}
             query={query}
+            snippet={result.snippet}
             isCursor={cursorStart + index === cursorIndex}
             onOpen={onOpen}
           />
@@ -82,6 +83,5 @@ const PostListBase: React.FC<PostListProps> = ({
     </ul>
   );
 };
-
 
 export const PostList = memo(PostListBase);

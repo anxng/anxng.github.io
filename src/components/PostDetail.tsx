@@ -1,21 +1,16 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Calendar, Clock, Folder, Tag } from 'lucide-react';
 import type { PostMeta } from '../types';
 import { formatLongDate } from '../utils/format';
 import { scrollToTop } from '../utils/scroll';
 import { extractHeadings } from '../utils/toc';
-import { loadPostContent } from '../data/posts';
+import { isPlainClick } from '../utils/postUrl';
+import { loadPostContent, peekPostContent } from '../data/posts';
+import { Markdown } from './Markdown';
 import { Comments } from './Comments';
 import { RelatedArticles } from './RelatedArticles';
 import { TableOfContents } from './TableOfContents';
 import { ArticleSkeleton } from './ArticleSkeleton';
-
-/**
- * react-markdown plus the Prism grammars live in their own chunk, fetched the
- * first time a post is opened.
- */
-const Markdown = lazy(() => import('./Markdown'));
-
 
 interface PostDetailProps {
   post: PostMeta;
@@ -24,32 +19,65 @@ interface PostDetailProps {
   onOpenPost: (post: PostMeta) => void;
 }
 
+interface LoadedPost {
+  id: string;
+  content: string | null;
+  error: string | null;
+}
+
 export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost }) => {
-  const [content, setContent] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /**
+   * Start from the in-memory cache: a prerendered post page embeds its markdown
+   * and `main.tsx` primes it before mount, so the article paints in the first
+   * render instead of flashing a skeleton over the static HTML. Navigating
+   * between posts still loads the next body lazily.
+   */
+  const [loaded, setLoaded] = useState<LoadedPost>(() => ({
+    id: post.id,
+    content: peekPostContent(post.id),
+    error: null,
+  }));
+
+  // The render is derived from the post id, so a just-changed post never shows
+  // the previous article's body for a frame while the effect fetches its own.
+  const current: LoadedPost =
+    loaded.id === post.id
+      ? loaded
+      : { id: post.id, content: peekPostContent(post.id), error: null };
+  const content = current.content;
+  const error = current.error;
 
   /**
    * The post's headings, extracted once from the raw markdown.
    *
    * Both the table of contents and the anchor ids on the rendered headings
    * come from this list, so a TOC entry can never point at an id that is not
-   * on the page. Parsing it once also means the markdown is walked a single
-   * time per post instead of once per consumer.
+   * on the page.
    */
   const headings = useMemo(() => (content ? extractHeadings(content) : []), [content]);
 
   useEffect(() => {
     let active = true;
-    setContent(null);
-    setError(null);
     scrollToTop();
+
+    const cached = peekPostContent(post.id);
+    if (cached !== null) {
+      setLoaded((previous) =>
+        previous.id === post.id && previous.content === cached && previous.error === null
+          ? previous
+          : { id: post.id, content: cached, error: null },
+      );
+      return;
+    }
+
+    setLoaded({ id: post.id, content: null, error: null });
 
     loadPostContent(post.id)
       .then((markdown) => {
-        if (active) setContent(markdown);
+        if (active) setLoaded({ id: post.id, content: markdown, error: null });
       })
       .catch(() => {
-        if (active) setError('Could not load this post.');
+        if (active) setLoaded({ id: post.id, content: null, error: 'Could not load this post.' });
       });
 
     return () => {
@@ -64,16 +92,20 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
           `backdrop-filter` here blurred the whole article every frame. */}
       <div className="sticky top-14 z-30 border-b border-border bg-canvas/95">
         <div className="container flex h-11 items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
+          <a
+            href="/"
+            onClick={(event) => {
+              if (!isPlainClick(event)) return;
+              event.preventDefault();
+              onBack();
+            }}
             aria-keyshortcuts="q"
             className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted transition-colors duration-150 hover:border-accent/50 hover:text-fg"
           >
             <ArrowLeft size={13} strokeWidth={2} aria-hidden="true" />
             posts
             <span className="kbd ml-0.5">q</span>
-          </button>
+          </a>
           <span className="truncate font-mono text-caption text-fg-subtle">{post.title}</span>
         </div>
       </div>
@@ -135,9 +167,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
         ) : (
           <>
             <TableOfContents headings={headings} />
-            <Suspense fallback={<ArticleSkeleton />}>
-              <Markdown content={content} headings={headings} />
-            </Suspense>
+            <Markdown content={content} headings={headings} />
           </>
         )}
 
@@ -151,13 +181,17 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onOpenPost
         </section>
 
         <footer className="mt-12 border-t border-border pt-6">
-          <button
-            type="button"
-            onClick={onBack}
+          <a
+            href="/"
+            onClick={(event) => {
+              if (!isPlainClick(event)) return;
+              event.preventDefault();
+              onBack();
+            }}
             className="font-mono text-xs text-fg-subtle transition-colors hover:text-accent"
           >
             ← back to all posts
-          </button>
+          </a>
         </footer>
       </div>
     </article>

@@ -2,7 +2,6 @@ import React, { createContext, isValidElement, memo, useContext, useMemo, type R
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from './CodeBlock';
-import { scrollToId } from '../utils/scroll';
 import type { TocEntry } from '../utils/toc';
 
 const flatten = (node: ReactNode): string => {
@@ -48,10 +47,6 @@ const heading =
         {id && (
           <a
             href={`#${id}`}
-            onClick={(event) => {
-              event.preventDefault();
-              scrollToId(id);
-            }}
             aria-label={`Permalink to ${flatten(children)}`}
             className="ml-2 select-none align-middle text-accent/0 no-underline transition-colors duration-150 group-hover/head:text-accent/70 focus-visible:text-accent"
           >
@@ -96,27 +91,13 @@ const code: Components['code'] = ({ children, node: _node, ...rest }) => (
 /**
  * Links.
  *
- * Same-page anchors (`#section`) must scroll without replacing the
- * `#/post/<id>` route — see `scrollToId`.
+ * Same-page anchors (`#section`) are ordinary fragment links now that the post
+ * route lives in the pathname: the browser handles the jump, updates the URL
+ * and keeps the section shareable. External links open in a new tab.
  */
 const link: Components['a'] = ({ children, node: _node, ...rest }) => {
   const href = typeof rest.href === 'string' ? rest.href : '';
   const external = /^https?:\/\//i.test(href);
-  if (!external && href.startsWith('#') && href.length > 1) {
-    const target = decodeURIComponent(href.slice(1));
-    return (
-      <a
-        {...rest}
-        href={href}
-        onClick={(event) => {
-          event.preventDefault();
-          scrollToId(target);
-        }}
-      >
-        {children}
-      </a>
-    );
-  }
   return (
     <a {...rest} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : null)}>
       {children}
