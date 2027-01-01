@@ -701,13 +701,18 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
             </div>
 
             {RECAPTCHA_SITE_KEY && (
-              <div className="mt-3 flex flex-col items-end gap-1">
-                <div ref={captchaRef} className="max-w-full overflow-hidden" />
+              <div className="mt-2 flex flex-col items-start gap-1">
+                <div className="origin-top-left scale-[0.85]">
+                  <div
+                    ref={captchaRef}
+                    className="max-w-full overflow-hidden"
+                  />
+                </div>
 
                 {captchaError && (
                   <p
                     role="alert"
-                    className="text-right font-mono text-caption text-accent"
+                    className="font-mono text-caption text-accent"
                   >
                     {captchaError}
                   </p>
