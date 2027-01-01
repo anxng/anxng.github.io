@@ -13,12 +13,11 @@ runtime backend, database or comment API.
 - `prismjs` (only the grammars the posts use)
 - Giscus (GitHub Discussions) for comments
 
-Search is a small in-house scorer over the post metadata (`src/utils/search.ts`)
-rather than a fuzzy-search library: the corpus is a few dozen posts, so an
-index of every document and every key cost more memory than the searching it
-enabled. The scoring is the same model `fuse.js` used — a query matches a
-field when the field contains it with at most a third of the query length in
-edits — so the results are unchanged.
+Search is a small in-house scorer (`src/utils/search.ts`) rather than a
+fuzzy-search library. Metadata (title, excerpt, tags, categories) is indexed
+immediately from the build-time manifest; the raw post bodies are a separate
+chunk fetched the first time search opens, after which body matches return a
+context snippet. A reader who never opens search never downloads the corpus.
 
 Code highlighting uses Prism directly instead of a React wrapper. Prism emits
 one HTML string per block, which is injected into the DOM once; the wrapper
@@ -50,7 +49,7 @@ Useful scripts:
 | --- | --- |
 | `npm run dev` | Start the Vite dev server with HMR |
 | `npm run dev:lowmem` | Live-reloading dev server with a ~55 MB resident process |
-| `npm run build` | Type-check and build `dist/` |
+| `npm run build` | Type-check, build the client and SSR bundles, then prerender routes and SEO files into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm run preview:lowmem` | Serve an existing `dist/` from the low-memory server |
 | `npm run typecheck` | Run TypeScript only |
@@ -147,12 +146,25 @@ featured: false
 Only front matter is included in the initial bundle. Each post body becomes its
 own lazy-loaded chunk, fetched when the article is opened.
 
-## Routing
+## Routing and SEO
 
-Article links live in the URL fragment (`#/post/<id>`), so deep links and
-reloads resolve entirely in the browser. The build also copies `index.html` to
-`404.html` and writes `.nojekyll`, which keeps GitHub Pages from showing its own
-404 page for unknown paths.
+Article URLs are real paths (`/post/<slug>/`), not fragments. `npm run build`
+runs a client build, an SSR build (`src/entry-server.tsx`), and
+`scripts/prerender.mjs`, which writes:
+
+- `dist/index.html` — prerendered landing page with links to posts
+- `dist/post/<slug>/index.html` — fully prerendered article with its own
+  title, description, canonical URL, Open Graph, Article meta and JSON-LD
+  (`BlogPosting` + `BreadcrumbList`)
+- `dist/404.html` — prerendered not-found page marked `noindex`
+- `dist/sitemap.xml`, `dist/robots.txt`, `dist/feed.xml` (RSS)
+
+The head metadata for each route is generated from `src/seo.ts`; the client
+updates the same tags during in-app navigation. Old `#/post/<slug>` links are
+still recognised and rewritten to the clean path. The client boots with the
+prerendered markup already on screen and takes over with the same keyboard-first
+SPA; `main.tsx` primes the embedded post markdown so the article paints without
+a skeleton flash.
 
 ## Deployment
 
