@@ -24,7 +24,24 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files — local only. Keep this repo free of Formspree tokens,
+# reCAPTCHA secret keys and any other credentials. Only .env.example may be
+# committed if a template is added later.
 .env
+.env.*
+!.env.example
+
+# Local credential / package-manager config files
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.json
+.secrets*
+secrets/
 
 # Legacy Go backend: local-only, never built or deployed from this repository
 go-blog/
