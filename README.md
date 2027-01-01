@@ -207,9 +207,10 @@ Formspree), enforces a fill-time floor and a per-browser 30s cooldown, disables
 the submit button while in flight, times out after 15s, and surfaces Formspree
 error responses.
 
-A reCAPTCHA v2 checkbox is rendered when `VITE_RECAPTCHA_SITE_KEY` is set.
-Create a v2 site key for `anxng.github.io`, enable CAPTCHA and paste the secret
-key under the form's **Custom reCAPTCHA** setting in Formspree:
+A reCAPTCHA v2 checkbox is rendered by default with the public site key for
+`anxng.github.io` defined in `ContactDialog.tsx`. `VITE_RECAPTCHA_SITE_KEY`
+overrides it. Enable CAPTCHA and paste the matching **secret** key under the
+form's **Custom reCAPTCHA** setting in Formspree:
 
 ```bash
 VITE_RECAPTCHA_SITE_KEY=6Lc...
