@@ -18,9 +18,11 @@ const ENDPOINT = /^replace/i.test(FORM_ID)
   ? null
   : ['https://', 'formspree.io', '/f/', FORM_ID].join('');
 
-const RECAPTCHA_SITE_KEY = (
-  import.meta.env.VITE_RECAPTCHA_SITE_KEY ?? ''
-).trim();
+// The site key is public and domain-restricted by Google; keeping the default
+// here means a build still enables the widget if the CI variable is missing.
+const RECAPTCHA_SITE_KEY =
+  (import.meta.env.VITE_RECAPTCHA_SITE_KEY ?? '').trim() ||
+  '6LdqNlYuAAAAAJu-LqM9EkDB2dzIgU7yg9J97sFU';
 
 const REQUEST_TIMEOUT_MS = 15000;
 const MIN_FILL_MS = 1000;
@@ -72,6 +74,7 @@ const writeLastSent = (): void => {
 };
 
 interface Grecaptcha {
+  ready?: (callback: () => void) => void;
   render: (
     container: HTMLElement,
     options: { sitekey: string; theme: 'light' | 'dark' },
@@ -98,12 +101,37 @@ const loadRecaptcha = (): Promise<void> => {
         'https://www.google.com/recaptcha/api.js?render=explicit';
       script.async = true;
       script.defer = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
+
+      const fail = () => {
         recaptchaLoader = null;
         script.remove();
         reject(new Error('captcha script failed to load'));
       };
+
+      // The API script's `onload` can fire before `grecaptcha.render` is
+      // attached; Google's `ready` hook queues until initialisation finishes.
+      const waitForRender = (attempt: number) => {
+        const api = window.grecaptcha;
+        if (api?.render) {
+          resolve();
+          return;
+        }
+        if (api && typeof api.ready === 'function') {
+          api.ready(() => {
+            if (window.grecaptcha?.render) resolve();
+            else fail();
+          });
+          return;
+        }
+        if (attempt >= 200) {
+          fail();
+          return;
+        }
+        window.setTimeout(() => waitForRender(attempt + 1), 50);
+      };
+
+      script.onload = () => waitForRender(0);
+      script.onerror = fail;
       document.head.appendChild(script);
     });
   }
