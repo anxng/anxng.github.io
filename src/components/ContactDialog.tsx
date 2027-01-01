@@ -6,6 +6,7 @@ import React, {
 } from 'react';
 import { Loader2, Mail, Send } from 'lucide-react';
 import { SOCIALS } from '../data/socials';
+import { isValidEmail, MAX_EMAIL_LENGTH } from '../utils/email';
 import { Modal } from './Modal';
 
 const FORM_ID =
@@ -26,11 +27,9 @@ const MIN_FILL_MS = 1000;
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_KEY = 'anxng-contact-last-sent';
 const MAX_NAME = 80;
-const MAX_EMAIL = 254;
 const MAX_SUBJECT = 200;
 const MAX_MESSAGE = 4000;
 const MIN_MESSAGE = 10;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** C0 controls and DEL; optionally allow tab/newline for the message body. */
 const hasControlChar = (value: string, allowWhitespace = false): boolean => {
@@ -271,10 +270,12 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
       validationError = `name must be at most ${MAX_NAME} characters`;
     } else if (hasControlChar(name)) {
       validationError = 'name contains invalid characters';
-    } else if (!EMAIL_PATTERN.test(email)) {
+    } else if (email.length === 0) {
+      validationError = 'email is required';
+    } else if (email.length > MAX_EMAIL_LENGTH) {
+      validationError = `email must be at most ${MAX_EMAIL_LENGTH} characters`;
+    } else if (!isValidEmail(email)) {
       validationError = 'please enter a valid email address';
-    } else if (email.length > MAX_EMAIL) {
-      validationError = `email must be at most ${MAX_EMAIL} characters`;
     } else if (subject.length > MAX_SUBJECT) {
       validationError = `subject must be at most ${MAX_SUBJECT} characters`;
     } else if (hasControlChar(subject)) {
@@ -531,7 +532,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
             </button>
           </div>
         ) : (
-          <form ref={formRef} onSubmit={handleSubmit}>
+          <form ref={formRef} noValidate onSubmit={handleSubmit}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
@@ -568,8 +569,10 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                   name="email"
                   type="email"
                   required
-                  maxLength={MAX_EMAIL}
+                  maxLength={MAX_EMAIL_LENGTH}
                   autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={fields.email}
                   onChange={update('email')}
                   className={inputClass}
