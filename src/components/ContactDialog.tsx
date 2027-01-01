@@ -30,6 +30,7 @@ const COOLDOWN_MS = 30_000;
 const COOLDOWN_KEY = 'anxng-contact-last-sent';
 const MAX_NAME = 80;
 const MAX_SUBJECT = 200;
+const MAX_LINKEDIN = 300;
 const MAX_MESSAGE = 4000;
 const MIN_MESSAGE = 10;
 
@@ -77,7 +78,11 @@ interface Grecaptcha {
   ready?: (callback: () => void) => void;
   render: (
     container: HTMLElement,
-    options: { sitekey: string; theme: 'light' | 'dark' },
+    options: {
+      sitekey: string;
+      theme: 'light' | 'dark';
+      size: 'compact' | 'normal';
+    },
   ) => number;
   reset: (widgetId?: number) => void;
   getResponse: (widgetId?: number) => string;
@@ -145,6 +150,7 @@ interface Fields {
   name: string;
   email: string;
   subject: string;
+  linkedin: string;
   message: string;
 }
 
@@ -152,6 +158,7 @@ const EMPTY: Fields = {
   name: '',
   email: '',
   subject: '',
+  linkedin: '',
   message: '',
 };
 
@@ -218,6 +225,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
           theme: document.documentElement.classList.contains('dark')
             ? 'dark'
             : 'light',
+          size: 'compact',
         });
         renderedWidgetRef.current = { container, id };
         widgetIdRef.current = id;
@@ -289,6 +297,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
     const name = fields.name.trim();
     const email = fields.email.trim();
     const subject = fields.subject.trim();
+    const linkedin = fields.linkedin.trim();
     const message = fields.message.trim();
 
     let validationError = '';
@@ -308,6 +317,10 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
       validationError = `subject must be at most ${MAX_SUBJECT} characters`;
     } else if (hasControlChar(subject)) {
       validationError = 'subject contains invalid characters';
+    } else if (linkedin.length > MAX_LINKEDIN) {
+      validationError = `linkedin link must be at most ${MAX_LINKEDIN} characters`;
+    } else if (hasControlChar(linkedin)) {
+      validationError = 'linkedin link contains invalid characters';
     } else if (message.length < MIN_MESSAGE) {
       validationError = `message must be at least ${MIN_MESSAGE} characters`;
     } else if (message.length > MAX_MESSAGE) {
@@ -375,6 +388,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
           name,
           email,
           subject: threadSubject,
+          linkedin,
           message,
           _subject: `[anxng] ${threadSubject}`,
           _gotcha: '',
@@ -632,6 +646,33 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
 
             <div className="mt-4">
               <label
+                htmlFor="contact-linkedin"
+                className={labelClass}
+              >
+                linkedin link{' '}
+                <span className="text-fg-subtle">
+                  (optional)
+                </span>
+              </label>
+
+              <input
+                id="contact-linkedin"
+                name="linkedin"
+                type="text"
+                inputMode="url"
+                maxLength={MAX_LINKEDIN}
+                autoComplete="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="https://www.linkedin.com/in/..."
+                value={fields.linkedin}
+                onChange={update('linkedin')}
+                className={inputClass}
+              />
+            </div>
+
+            <div className="mt-4">
+              <label
                 htmlFor="contact-message"
                 className={labelClass}
               >
@@ -660,13 +701,13 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
             </div>
 
             {RECAPTCHA_SITE_KEY && (
-              <div className="mt-4">
-                <div ref={captchaRef} />
+              <div className="mt-3 flex flex-col items-end gap-1">
+                <div ref={captchaRef} className="max-w-full overflow-hidden" />
 
                 {captchaError && (
                   <p
                     role="alert"
-                    className="mt-1 font-mono text-caption text-accent"
+                    className="text-right font-mono text-caption text-accent"
                   >
                     {captchaError}
                   </p>
