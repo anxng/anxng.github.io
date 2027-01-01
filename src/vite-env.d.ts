@@ -4,6 +4,9 @@ interface ImportMetaEnv {
   /** Formspree form id backing the contact form. See `ContactDialog`. */
   readonly VITE_FORMSPREE_ID?: string;
 
+  /** Optional reCAPTCHA v2 site key rendered in the contact form. */
+  readonly VITE_RECAPTCHA_SITE_KEY?: string;
+
   /** Giscus / GitHub Discussions configuration. See `Comments.tsx`. */
   readonly VITE_GISCUS_REPO?: string;
   readonly VITE_GISCUS_REPO_ID?: string;

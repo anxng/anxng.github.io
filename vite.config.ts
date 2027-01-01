@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { postsPlugin } from './build/postsPlugin';
 import { githubPagesPlugin } from './build/githubPagesPlugin';
+import { securityMetaPlugin } from './build/securityMetaPlugin';
 
 /**
  * Split the dependencies that dominate the bundle into their own long-lived
@@ -47,7 +48,7 @@ const vendorChunk = (id: string): string | undefined => {
 };
 
 export default defineConfig({
-  plugins: [react(), postsPlugin(), githubPagesPlugin()],
+  plugins: [react(), postsPlugin(), githubPagesPlugin(), securityMetaPlugin()],
   resolve: {
     extensions: ['.js', '.ts', '.jsx', '.tsx', '.json'],
   },
