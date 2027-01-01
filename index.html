@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="cWbhdG4NRP_37KwZKoDj6IVvU0JeH8gS6Dps0OgIF4Y" />
 
+    <!-- seo:start -->
     <title>anxng — terminal tech blog</title>
     <meta
       name="description"
@@ -14,12 +15,36 @@
       name="keywords"
       content="programming, terminal, neovim, vim, devops, containers, kubernetes, backend, systems, anxng"
     />
+    <link rel="canonical" href="https://anxng.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="anxng" />
+    <meta property="og:title" content="anxng — terminal tech blog" />
+    <meta
+      property="og:description"
+      content="Development, Neovim, containers and systems work — a keyboard-first tech blog."
+    />
+    <meta property="og:url" content="https://anxng.github.io/" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="anxng — terminal tech blog" />
+    <meta
+      name="twitter:description"
+      content="Development, Neovim, containers and systems work — a keyboard-first tech blog."
+    />
+    <!-- seo:end -->
+
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8f6" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080b0a" />
 
     <!-- Mastodon website verification (requires the link in static HTML, no JS). -->
     <link rel="me" href="https://hachyderm.io/@anxng" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="anxng — terminal tech blog"
+      href="https://anxng.github.io/feed.xml"
+    />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -45,29 +70,13 @@
       crossorigin
     />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="anxng — terminal tech blog" />
-    <meta
-      property="og:description"
-      content="Development, Neovim, containers and systems work — a keyboard-first tech blog."
-    />
-    <meta property="og:url" content="https://anxng.github.io" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="anxng — terminal tech blog" />
-    <meta
-      name="twitter:description"
-      content="Development, Neovim, containers and systems work — a keyboard-first tech blog."
-    />
-
     <script src="/theme-init.js"></script>
   </head>
   <body>
+    <!-- Prerendered per route at build time by scripts/prerender.mjs. With
+         JavaScript disabled the article and post links are still complete;
+         with JavaScript the keyboard-first SPA takes over. -->
     <div id="root"></div>
-    <noscript>
-      <p style="font-family: ui-monospace, monospace; padding: 2rem">
-        This blog renders client-side. Enable JavaScript to read the posts.
-      </p>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
