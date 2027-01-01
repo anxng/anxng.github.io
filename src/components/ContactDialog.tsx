@@ -1,14 +1,116 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Loader2, Mail, Send } from 'lucide-react';
 import { SOCIALS } from '../data/socials';
 import { Modal } from './Modal';
 
-const FORM_ID = (import.meta.env.VITE_FORMSPREE_ID ?? '').trim();
+const FORM_ID =
+  (import.meta.env.VITE_FORMSPREE_ID ?? '').trim() || 'mvkrylna';
 
-const ENDPOINT =
-  FORM_ID && !/^replace/i.test(FORM_ID)
-    ? `https://formspree.io/f/${FORM_ID}`
-    : null;
+// Assembled at runtime so the complete endpoint is not a literal string in
+// the markup or bundle for naive scrapers to pick up.
+const ENDPOINT = /^replace/i.test(FORM_ID)
+  ? null
+  : ['https://', 'formspree.io', '/f/', FORM_ID].join('');
+
+const RECAPTCHA_SITE_KEY = (
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY ?? ''
+).trim();
+
+const REQUEST_TIMEOUT_MS = 15000;
+const MIN_FILL_MS = 1000;
+const COOLDOWN_MS = 30_000;
+const COOLDOWN_KEY = 'anxng-contact-last-sent';
+const MAX_NAME = 80;
+const MAX_EMAIL = 254;
+const MAX_SUBJECT = 200;
+const MAX_MESSAGE = 4000;
+const MIN_MESSAGE = 10;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** C0 controls and DEL; optionally allow tab/newline for the message body. */
+const hasControlChar = (value: string, allowWhitespace = false): boolean => {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    const printableWhitespace =
+      allowWhitespace && (code === 0x09 || code === 0x0a);
+    if (code === 0x7f || (code < 0x20 && !printableWhitespace)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+/** Replace control characters with spaces before showing server text. */
+const printable = (value: string): string => {
+  let out = '';
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    out += code < 0x20 || code === 0x7f ? ' ' : value[index];
+  }
+  return out;
+};
+
+const readLastSent = (): number => {
+  try {
+    const value = Number(window.localStorage.getItem(COOLDOWN_KEY));
+    return Number.isFinite(value) ? value : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const writeLastSent = (): void => {
+  try {
+    window.localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
+  } catch {
+    // Storage disabled: cooldown is best-effort.
+  }
+};
+
+interface Grecaptcha {
+  render: (
+    container: HTMLElement,
+    options: { sitekey: string; theme: 'light' | 'dark' },
+  ) => number;
+  reset: (widgetId?: number) => void;
+  getResponse: (widgetId?: number) => string;
+}
+
+declare global {
+  interface Window {
+    grecaptcha?: Grecaptcha;
+  }
+}
+
+let recaptchaLoader: Promise<void> | null = null;
+
+const loadRecaptcha = (): Promise<void> => {
+  if (window.grecaptcha?.render) return Promise.resolve();
+
+  if (!recaptchaLoader) {
+    recaptchaLoader = new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src =
+        'https://www.google.com/recaptcha/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        recaptchaLoader = null;
+        script.remove();
+        reject(new Error('captcha script failed to load'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  return recaptchaLoader;
+};
 
 type Status = 'idle' | 'submitting' | 'sent' | 'error';
 
@@ -25,8 +127,6 @@ const EMPTY: Fields = {
   subject: '',
   message: '',
 };
-
-const MAX_MESSAGE = 4000;
 
 const inputClass =
   'w-full rounded-md border border-border bg-canvas px-3 py-2 font-mono text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-accent/60';
@@ -46,7 +146,16 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
+  const captchaRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<number | null>(null);
+  const renderedWidgetRef = useRef<{
+    container: HTMLDivElement;
+    id: number;
+  } | null>(null);
+  const openedAtRef = useRef(Date.now());
+  const showCaptcha = open && status !== 'sent';
 
   const [wasOpen, setWasOpen] = React.useState(false);
 
@@ -58,6 +167,47 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
       setError('');
     }
   }
+
+  useEffect(() => {
+    if (open) openedAtRef.current = Date.now();
+  }, [open]);
+
+  useEffect(() => {
+    if (!RECAPTCHA_SITE_KEY || !showCaptcha) return;
+
+    let cancelled = false;
+
+    loadRecaptcha()
+      .then(() => {
+        const container = captchaRef.current;
+        if (cancelled || !container) return;
+        if (renderedWidgetRef.current?.container === container) {
+          widgetIdRef.current = renderedWidgetRef.current.id;
+          return;
+        }
+
+        const id = window.grecaptcha!.render(container, {
+          sitekey: RECAPTCHA_SITE_KEY,
+          theme: document.documentElement.classList.contains('dark')
+            ? 'dark'
+            : 'light',
+        });
+        renderedWidgetRef.current = { container, id };
+        widgetIdRef.current = id;
+        setCaptchaError('');
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCaptchaError(
+            'captcha failed to load — refresh and try again',
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showCaptcha]);
 
   const update = useCallback(
     (key: keyof Fields) =>
@@ -88,42 +238,183 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
       return;
     }
 
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    // Honeypots: a real visitor cannot see or focus these fields. Drop the
+    // submission silently so bots learn nothing and Formspree is not called.
+    const gotcha = String(data.get('_gotcha') ?? '').trim();
+    const website = String(data.get('website') ?? '').trim();
+
+    if (gotcha || website) {
+      form.reset();
+      setFields(EMPTY);
+      setStatus('sent');
+      return;
+    }
+
+    if (Date.now() - openedAtRef.current < MIN_FILL_MS) {
+      setError('please wait a moment before sending');
+      setStatus('error');
+      return;
+    }
+
+    const name = fields.name.trim();
+    const email = fields.email.trim();
+    const subject = fields.subject.trim();
+    const message = fields.message.trim();
+
+    let validationError = '';
+    if (name.length < 2) {
+      validationError = 'name must be at least 2 characters';
+    } else if (name.length > MAX_NAME) {
+      validationError = `name must be at most ${MAX_NAME} characters`;
+    } else if (hasControlChar(name)) {
+      validationError = 'name contains invalid characters';
+    } else if (!EMAIL_PATTERN.test(email)) {
+      validationError = 'please enter a valid email address';
+    } else if (email.length > MAX_EMAIL) {
+      validationError = `email must be at most ${MAX_EMAIL} characters`;
+    } else if (subject.length > MAX_SUBJECT) {
+      validationError = `subject must be at most ${MAX_SUBJECT} characters`;
+    } else if (hasControlChar(subject)) {
+      validationError = 'subject contains invalid characters';
+    } else if (message.length < MIN_MESSAGE) {
+      validationError = `message must be at least ${MIN_MESSAGE} characters`;
+    } else if (message.length > MAX_MESSAGE) {
+      validationError = `message must be at most ${MAX_MESSAGE} characters`;
+    } else if (hasControlChar(message, true)) {
+      validationError = 'message contains invalid characters';
+    }
+
+    if (validationError) {
+      setError(validationError);
+      setStatus('error');
+      return;
+    }
+
+    const elapsed = Date.now() - readLastSent();
+    if (elapsed >= 0 && elapsed < COOLDOWN_MS) {
+      const wait = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+      setError(
+        `you sent a message recently — please wait ${wait}s before sending another`,
+      );
+      setStatus('error');
+      return;
+    }
+
+    const captchaToken =
+      RECAPTCHA_SITE_KEY && widgetIdRef.current !== null
+        ? (window.grecaptcha?.getResponse(widgetIdRef.current) ?? '')
+            .trim()
+        : '';
+
+    if (RECAPTCHA_SITE_KEY && !captchaToken) {
+      setError('please complete the captcha before sending');
+      setStatus('error');
+      return;
+    }
+
     setStatus('submitting');
     setError('');
 
-    const data = new FormData(event.currentTarget);
+    const threadSubject = subject || `Message from ${name}`;
 
-    const threadSubject =
-      fields.subject.trim() ||
-      `Message from ${fields.name.trim()}`;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(
+      () => controller.abort(),
+      REQUEST_TIMEOUT_MS,
+    );
+
+    const resetCaptcha = () => {
+      if (widgetIdRef.current !== null) {
+        window.grecaptcha?.reset(widgetIdRef.current);
+      }
+    };
 
     try {
       const response = await fetch(ENDPOINT, {
         method: 'POST',
+        credentials: 'omit',
+        cache: 'no-store',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
-          name: fields.name.trim(),
-          email: fields.email.trim(),
+          name,
+          email,
           subject: threadSubject,
-          message: fields.message.trim(),
+          message,
           _subject: `[anxng] ${threadSubject}`,
-          _gotcha: data.get('_gotcha') ?? '',
+          _gotcha: '',
+          ...(captchaToken
+            ? { 'g-recaptcha-response': captchaToken }
+            : {}),
         }),
       });
 
       if (!response.ok) {
-        throw new Error('Unable to send message');
+        let details = '';
+        try {
+          const payload = (await response.json()) as {
+            error?: string;
+            errors?: { message?: string }[];
+          };
+          details = (payload.errors ?? [])
+            .map((item) => item.message?.trim() ?? '')
+            .filter((value): value is string => value.length > 0)
+            .join('; ');
+          if (!details && payload.error) {
+            details = payload.error;
+          }
+          details = printable(details).slice(0, 160);
+        } catch {
+          // Non-JSON error body.
+        }
+
+        if (response.status === 403 || /captcha/i.test(details)) {
+          setError(
+            'captcha verification failed — complete the captcha and try again',
+          );
+        } else if (response.status === 429) {
+          setError(
+            'too many attempts — please wait a moment and try again',
+          );
+        } else if (response.status >= 500) {
+          setError(
+            'form service is unavailable — please try again later',
+          );
+        } else {
+          setError(
+            details.toLowerCase() ||
+              'could not send your message — please try again',
+          );
+        }
+
+        resetCaptcha();
+        setStatus('error');
+        return;
       }
 
+      writeLastSent();
       setFields(EMPTY);
       formRef.current?.reset();
       setStatus('sent');
-    } catch {
-      setError('could not send your message — please try again');
+    } catch (caught) {
+      const timedOut =
+        caught instanceof DOMException && caught.name === 'AbortError';
+
+      setError(
+        timedOut
+          ? 'request timed out — check your connection and try again'
+          : 'could not send your message — please try again',
+      );
+      resetCaptcha();
       setStatus('error');
+    } finally {
+      window.clearTimeout(timeout);
     }
   };
 
@@ -224,12 +515,16 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
             </p>
 
             <p className="mt-1 font-mono text-xs text-fg-subtle">
-              thanks — i&apos;ll reply soon
+              thank you for reaching out — i&apos;ll get back to
+              you promptly
             </p>
 
             <button
               type="button"
-              onClick={() => setStatus('idle')}
+              onClick={() => {
+                openedAtRef.current = Date.now();
+                setStatus('idle');
+              }}
               className="mt-4 rounded-md border border-accent/50 px-3 py-1.5 font-mono text-xs text-accent transition-colors hover:bg-accent/10"
             >
               send another
@@ -251,6 +546,8 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                   name="name"
                   type="text"
                   required
+                  minLength={2}
+                  maxLength={MAX_NAME}
                   autoComplete="name"
                   value={fields.name}
                   onChange={update('name')}
@@ -271,6 +568,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                   name="email"
                   type="email"
                   required
+                  maxLength={MAX_EMAIL}
                   autoComplete="email"
                   value={fields.email}
                   onChange={update('email')}
@@ -294,6 +592,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                 id="contact-subject"
                 name="subject"
                 type="text"
+                maxLength={MAX_SUBJECT}
                 value={fields.subject}
                 onChange={update('subject')}
                 className={inputClass}
@@ -312,6 +611,7 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
                 id="contact-message"
                 name="message"
                 required
+                minLength={MIN_MESSAGE}
                 rows={5}
                 maxLength={MAX_MESSAGE}
                 value={fields.message}
@@ -328,6 +628,21 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
               </p>
             </div>
 
+            {RECAPTCHA_SITE_KEY && (
+              <div className="mt-4">
+                <div ref={captchaRef} />
+
+                {captchaError && (
+                  <p
+                    role="alert"
+                    className="mt-1 font-mono text-caption text-accent"
+                  >
+                    {captchaError}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div
               aria-hidden="true"
               className="absolute left-[-9999px] top-0 h-px w-px overflow-hidden"
@@ -339,6 +654,18 @@ export const ContactDialog: React.FC<ContactDialogProps> = ({
               <input
                 id="contact-company"
                 name="_gotcha"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+
+              <label htmlFor="contact-website">
+                Website
+              </label>
+
+              <input
+                id="contact-website"
+                name="website"
                 type="text"
                 tabIndex={-1}
                 autoComplete="off"

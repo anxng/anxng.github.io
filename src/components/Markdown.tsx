@@ -125,7 +125,13 @@ const link: Components['a'] = ({ children, node: _node, ...rest }) => {
 };
 
 const image: Components['img'] = ({ node: _node, ...rest }) => (
-  <img {...rest} loading="lazy" decoding="async" alt={rest.alt ?? ''} />
+  <img
+    {...rest}
+    loading="lazy"
+    decoding="async"
+    referrerPolicy="no-referrer"
+    alt={rest.alt ?? ''}
+  />
 );
 
 /**
