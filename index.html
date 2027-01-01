@@ -59,21 +59,7 @@
       content="Development, Neovim, containers and systems work — a keyboard-first tech blog."
     />
 
-    <script>
-      // Resolve the theme before first paint so there is never a flash of the
-      // wrong palette. Kept tiny and dependency-free on purpose.
-      ;(function () {
-        try {
-          var stored = localStorage.getItem('anxng-theme')
-          var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-          var root = document.documentElement
-          root.classList.toggle('dark', dark)
-          root.style.colorScheme = dark ? 'dark' : 'light'
-        } catch (e) {
-          /* private mode / storage disabled — fall back to the light palette */
-        }
-      })()
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
